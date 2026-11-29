@@ -12,12 +12,15 @@ export default function Gst() {
     [preview, setPreview] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState(""),
+    [undoId, setUndoId] = useState(""),
+    [showDeleted, setShowDeleted] = useState(false);
   const query = new URLSearchParams({
       ...(from ? { from } : {}),
       ...(to ? { to } : {}),
     }),
     records = useData("/gst?" + query),
+    deletedImports = useData("/gst/archived"),
     valid = !from || !to || from <= to;
   async function exportFile(sample) {
     setError("");
@@ -93,6 +96,14 @@ export default function Gst() {
         <button className="quiet" onClick={() => exportFile(true)}>
           Download sample Excel
         </button>
+        <label className="check-row" style={{ margin: 0 }}>
+          <input
+            type="checkbox"
+            checked={showDeleted}
+            onChange={(e) => setShowDeleted(e.target.checked)}
+          />
+          Show deleted imported GST records
+        </label>
       </div>
       <section className="card">
         <h2>Import GST records</h2>
@@ -174,7 +185,66 @@ export default function Gst() {
           {error}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <div className="success row" role="status">
+          <span>{notice}</span>
+          {undoId && (
+            <button
+              type="button"
+              className="quiet"
+              onClick={async () => {
+                try {
+                  await api.post("/gst/" + undoId + "/restore");
+                  setUndoId("");
+                  setNotice("Imported GST record restored.");
+                  records.reload();
+                  deletedImports.reload();
+                } catch (e) {
+                  setError(message(e));
+                }
+              }}
+            >
+              Undo delete
+            </button>
+          )}
+        </div>
+      )}
+      {showDeleted && (
+        <section className="card">
+          <h2>Deleted imported GST records</h2>
+          <State {...deletedImports}>
+            {(deletedImports.data || []).length === 0 ? (
+              <p className="muted">No deleted imported GST records.</p>
+            ) : (
+              <div className="card-grid">
+                {(deletedImports.data || []).map((d) => (
+                  <div className="card row" key={d._id}>
+                    <span>
+                      <strong>{d.billNumber}</strong> · {d.customerName}
+                    </span>
+                    <button
+                      type="button"
+                      className="quiet"
+                      onClick={async () => {
+                        try {
+                          await api.post("/gst/" + d._id + "/restore");
+                          setNotice(`Restored ${d.billNumber}.`);
+                          records.reload();
+                          deletedImports.reload();
+                        } catch (e) {
+                          setError(message(e));
+                        }
+                      }}
+                    >
+                      Restore
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </State>
+        </section>
+      )}
       {valid && (
         <State {...records}>
           <p>{rows.length} GST records</p>
@@ -186,6 +256,7 @@ export default function Gst() {
                     {gstColumns.map(([label, key]) => (
                       <th key={key}>{label}</th>
                     ))}
+                    <th>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -204,6 +275,29 @@ export default function Gst() {
                           )}
                         </td>
                       ))}
+                      <td>
+                        {r.source !== "Invoice" ? (
+                          <button
+                            type="button"
+                            className="danger"
+                            onClick={async () => {
+                              try {
+                                await api.delete("/gst/" + r._id);
+                                setUndoId(r._id);
+                                setNotice(`Deleted imported GST record ${r.billNumber}.`);
+                                records.reload();
+                                deletedImports.reload();
+                              } catch (e) {
+                                setError(message(e));
+                              }
+                            }}
+                          >
+                            Delete
+                          </button>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -218,6 +312,7 @@ export default function Gst() {
                             : ""}
                       </td>
                     ))}
+                    <td></td>
                   </tr>
                 </tfoot>
               </table>

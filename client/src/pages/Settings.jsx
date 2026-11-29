@@ -34,6 +34,7 @@ const sections = [
   {
     title: "Invoice terms",
     fields: [
+      ["invoiceDueDays", "Invoice due period (days)", "number"],
       ["disputeClause", "Dispute clause", "textarea"],
       ["interestClause", "Interest clause", "textarea"],
       ["paymentClause", "Payment clause", "textarea"],
@@ -45,7 +46,9 @@ export default function Settings({ user }) {
   const [draft, setDraft] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [success, setSuccess] = useState("");
+    [success, setSuccess] = useState(""),
+    [clearConfirm, setClearConfirm] = useState(""),
+    [clearPassword, setClearPassword] = useState("");
   const canEdit = user.role === "ADMIN";
   useEffect(() => {
     if (r.data) setDraft(r.data);
@@ -155,6 +158,64 @@ export default function Settings({ user }) {
           </form>
         )}
       </State>
+      {canEdit && (
+        <details className="card" style={{ marginTop: 24 }}>
+          <summary>
+            <strong>Clear test data (keep Admin accounts)</strong>
+          </summary>
+          <p className="muted">
+            Deletes all vehicles, drivers, customers, routes, rates, trips,
+            invoices, payments, maintenance logs, rosters, and non-Admin users.
+            Admin login accounts and company settings are preserved.
+          </p>
+          <div className="form-grid">
+            <Field
+              name="clearConfirm"
+              label="Type DELETE ALL TEST DATA to confirm"
+              value={clearConfirm}
+              onChange={(_, v) => setClearConfirm(v)}
+            />
+            <Field
+              name="clearPassword"
+              label="Administrator password"
+              type="password"
+              value={clearPassword}
+              onChange={(_, v) => setClearPassword(v)}
+            />
+          </div>
+          <button
+            type="button"
+            className="danger"
+            disabled={
+              busy ||
+              clearConfirm !== "DELETE ALL TEST DATA" ||
+              !clearPassword
+            }
+            onClick={async () => {
+              setBusy(true);
+              setError("");
+              setSuccess("");
+              try {
+                await api.post("/settings/clear-test-data", {
+                  confirmation: clearConfirm,
+                  password: clearPassword,
+                });
+                setClearConfirm("");
+                setClearPassword("");
+                setSuccess(
+                  "All test data deleted. Admin login accounts were kept.",
+                );
+              } catch (e) {
+                setError(message(e));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Delete all test data
+          </button>
+        </details>
+      )}
     </>
   );
 }

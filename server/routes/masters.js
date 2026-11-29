@@ -23,6 +23,7 @@ const meta = {accPasses:["passId","ACC-"],brandedLogs:["logId","BLOG-"],weeklyOf
   customers: ["customerId", "C"],
   routes: ["routeId", "R"],
   rates: ["rateId", "RATE-"],
+  maintenance: ["maintenanceId", "MNT-"],
 };
 r.put("/weeklyOffs/month",operations,wrap(async(req,res)=>{
  const customerId=id.parse(req.body.customerId),vehicleId=id.parse(req.body.vehicleId),month=String(req.body.month||"");
@@ -109,7 +110,10 @@ r.get(
   "/:entity",
   operations,
   wrap(async (req, res) => {
-    const filter={archived:false};
+    const filter={archived: req.query.archived === "true"};
+    if (req.entity === "maintenance" && req.query.vehicleId) {
+      filter.vehicleId = id.parse(req.query.vehicleId);
+    }
     if (["brandedLogs","weeklyOffs","accPasses"].includes(req.entity) && req.query.month){
       const month=String(req.query.month);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new AppError("Select a valid month");
       const from=new Date(month+"-01");filter.date={$gte:from,$lt:new Date(Date.UTC(from.getUTCFullYear(),from.getUTCMonth()+1,1))};
@@ -210,6 +214,13 @@ export async function references(entity, v, session, readOnly=false) {
       .session(session))
   )
     throw new AppError("Route unavailable");
+  if (
+    entity === "maintenance" &&
+    !(await masters.vehicles
+      .exists({ _id: v.vehicleId, archived: false })
+      .session(session))
+  )
+    throw new AppError("Vehicle unavailable");
 }
 r.post(
   "/:entity",
@@ -305,33 +316,29 @@ r.delete(
         routes: "routeId",
       };
       const key = keys[req.entity];
-      if (
-        key &&
-        (await Trip.exists({
-          [key]: req.params.id,
-          $or: [
-            { status: "Draft" },
-            {
-              status: { $in: ["Submitted", "Approved", "Invoiced"] },
-              operationalCompleted: false,
-            },
-          ],
-        }).session(session))
-      )
-        throw new AppError(
-          "This record has unfinished trips. Complete or cancel them first",
-        );
-      if (
-        req.entity === "routes" &&
-        (await Rate.exists({
-          routeId: req.params.id,
-          archived: false,
-          active: true,
-        }).session(session))
-      )
-        throw new AppError(
-          "Disable dependent rates before archiving the route",
-        );
+      if (key) {
+        const linkedTrips = await Trip.find({ [key]: req.params.id })
+          .select("_id")
+          .session(session)
+          .lean();
+        const tripIds = linkedTrips.map((t) => t._id);
+        const invoiceOr = [
+          ...(tripIds.length
+            ? [{ tripIds: { $in: tripIds } }, { supportingTripIds: { $in: tripIds } }]
+            : []),
+          ...(req.entity === "vehicles" ? [{ vehicleIds: req.params.id }] : []),
+          ...(req.entity === "customers" ? [{ customerId: req.params.id }] : []),
+        ];
+        if (
+          invoiceOr.length &&
+          (await Invoice.exists({ status: { $ne: "Cancelled" }, $or: invoiceOr }).session(session))
+        ) {
+          throw new AppError(
+            "An invoice has already been generated for this record. Cancel the invoice before deleting",
+            409,
+          );
+        }
+      }
       const source=await req.Model.findById(req.params.id).session(session);
       if (source && ["brandedLogs","weeklyOffs","accPasses"].includes(req.entity)) await references(req.entity,{...source.toObject(),_id:String(source._id)},session);
       if (source?.customerId) await masters.customers.updateOne({_id:source.customerId},{$inc:{referenceVersion:1}},{session});
@@ -357,6 +364,45 @@ r.delete(
       );
     });
     ok(res, { archived: true });
+  }),
+);
+r.post(
+  "/:entity/:id/restore",
+  permission,
+  wrap(async (req, res) => {
+    id.parse(req.params.id);
+    if (req.entity === "users") throw new AppError("Cannot restore users via this endpoint", 400);
+    const restored = await transaction(async (session) => {
+      const old = await req.Model.findById(req.params.id).session(session);
+      if (!old) throw new AppError("Record unavailable", 404);
+      if (!old.archived) return old;
+      if (["tripRates", "cityRates"].includes(req.entity) && old.active !== false) {
+        if (await req.Model.exists({ vehicleType: old.vehicleType, active: true, archived: false, _id: { $ne: old._id } }).session(session)) {
+          throw new AppError("An active rate already exists for this vehicle type. Disable or delete it before restoring", 409);
+        }
+      }
+      if (["brandedLogs", "weeklyOffs", "accPasses", "maintenance", "rates"].includes(req.entity)) {
+        await references(req.entity, { ...old.toObject(), _id: String(old._id) }, session, true);
+      }
+      if (old.customerId) await masters.customers.updateOne({ _id: old.customerId }, { $inc: { referenceVersion: 1 } }, { session });
+      old.archived = false;
+      old.updatedBy = req.user._id;
+      old.referenceVersion = (old.referenceVersion || 0) + 1;
+      await old.save({ session });
+      await Audit.create(
+        [
+          {
+            entity: req.entity,
+            entityId: old._id,
+            reason: "Restored",
+            changedBy: req.user._id,
+          },
+        ],
+        { session },
+      );
+      return old;
+    });
+    ok(res, restored);
   }),
 );
 export default r;

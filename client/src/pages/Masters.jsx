@@ -8,7 +8,7 @@ import {logAdcAmounts} from "../../../shared/brandedLogs.js";
 import {download} from "../api/client";
 import React, { useState, useEffect } from "react";
 
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { useData } from "../hooks/useData";
 
@@ -21,11 +21,13 @@ import { State, Field, Badge } from "../components/UI";
 export default function Masters({ entity, user, vehicleKind }) {
 
   const [logMonth,setLogMonth]=useState(new Date().toISOString().slice(0,7)),[logVehicle,setLogVehicle]=useState("");
+  const [showDeleted, setShowDeleted] = useState(false);
+  const [undoId, setUndoId] = useState("");
   const [params, setParams] = useSearchParams();
 
   const cfg = config[entity],
 
-    records = useData("/masters/" + entity + (entity==="brandedLogs"?"?month="+logMonth:"")),
+    records = useData("/masters/" + entity + (entity === "users" ? "" : "?" + new URLSearchParams({ ...(entity === "brandedLogs" ? { month: logMonth } : {}), ...(showDeleted ? { archived: "true" } : {}) }))),
 
     vehicles = useData("/masters/vehicles"),
 
@@ -125,32 +127,37 @@ export default function Masters({ entity, user, vehicleKind }) {
 
   }
 
-  async function archive() {
-
+  async function archive(targetId = detail?._id) {
+    if (!targetId) return;
     setBusy(true);
-
     setError("");
-
     try {
-
-      await api.delete("/masters/" + entity + "/" + detail._id);
-
+      await api.delete("/masters/" + entity + "/" + targetId);
       setDetail(null);
-
+      setUndoId(targetId);
       records.reload();
-
-      setSuccess("Record archived; historical records retained");
-
+      setSuccess("Record deleted. You can undo or restore it from Show deleted.");
     } catch (e) {
-
       setError(message(e));
-
     } finally {
-
       setBusy(false);
-
     }
+  }
 
+  async function restore(targetId) {
+    setBusy(true);
+    setError("");
+    try {
+      await api.post("/masters/" + entity + "/" + targetId + "/restore");
+      setDetail(null);
+      setUndoId("");
+      records.reload();
+      setSuccess("Record restored.");
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   const optionsFor = (name) =>
@@ -229,13 +236,19 @@ export default function Masters({ entity, user, vehicleKind }) {
       {entity === "airportExpenses" && <p>Airport entry fees are reimbursed after GST. GST is never applied to these records.</p>}
 
       {success && (
-
-        <p className="success" role="status">
-
-          {success}
-
-        </p>
-
+        <div className="success row" role="status">
+          <span>{success}</span>
+          {undoId && entity !== "users" && (
+            <button
+              type="button"
+              className="quiet"
+              disabled={busy}
+              onClick={() => restore(undoId)}
+            >
+              Undo delete
+            </button>
+          )}
+        </div>
       )}
 
       {error && (
@@ -290,6 +303,21 @@ export default function Masters({ entity, user, vehicleKind }) {
 
         </select>
 
+        {entity !== "users" && (
+          <label className="check-row" style={{ margin: 0 }}>
+            <input
+              type="checkbox"
+              checked={showDeleted}
+              onChange={(e) => {
+                setShowDeleted(e.target.checked);
+                setUndoId("");
+                setError("");
+              }}
+            />
+            Show deleted
+          </label>
+        )}
+
       </div>
 
       {entity==="users"&&user.role==="ADMIN"&&<RecoveryRequests/>}
@@ -297,11 +325,11 @@ export default function Masters({ entity, user, vehicleKind }) {
       <State {...records}>
         {entity==="routes"&&<LocationCards records={records.data||[]} search={search} filter={filter} onOpen={record=>{setDetail(record);setError("");}}/>}
 
-        {entity === "cityRates" && <div className="sheet-scroll"><table className="trip-sheet"><thead><tr>{["Vehicle type","Vehicle make / model","Trip / 8 Hr","New rate","Additional hour cost","Status"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{records.data?.filter(x=>JSON.stringify(x).toLowerCase().includes(search.toLowerCase())&&(!filter||String(x.active)===filter)).map(x=><tr key={x._id}><td><button className="quiet" onClick={()=>setDetail(x)}>{x.vehicleType}</button></td><td>{x.makeModel}</td><td>1</td>{["tripRate","overtimeRate"].map(k=><td key={k}>{Number(x[k]||0).toFixed(2)}</td>)}<td>{x.active?"Active":"Inactive"}</td></tr>)}</tbody></table></div>}
-        {entity === "tripRates" && <div className="sheet-scroll"><table className="trip-sheet"><thead><tr><th>Vehicle type</th><th>Vehicle make / model</th><th>0-50 KM</th><th>Above 50-150 KM</th><th>Above 150 KM / KM</th><th>Detention after 8 hrs</th><th>PNQ detention after 16 hrs</th><th>Status</th></tr></thead><tbody>{records.data?.filter(x=>JSON.stringify({...x,customerName:customers.data?.find(c=>c._id===String(x.customerId))?.companyName}).toLowerCase().includes(search.toLowerCase()) && (!filter || String(x.active)===filter)).map(x=><tr key={x._id}><td><button className="quiet" onClick={()=>setDetail(x)}>{x.vehicleType}</button></td><td>{x.makeModel}</td>{["upTo50","upTo150","above150","overtimeRate","pnqOvertimeRate"].map(k=><td key={k}>{Number(x[k]||0).toFixed(2)}</td>)}<td>{x.active ? "Active" : "Inactive"}</td></tr>)}</tbody></table></div>}
+        {entity === "cityRates" && <div className="sheet-scroll"><table className="trip-sheet"><thead><tr>{["Vehicle type","Vehicle make / model","Trip / 8 Hr","New rate","Additional hour cost","Status",...(canEdit?["Action"]:[])].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{records.data?.filter(x=>JSON.stringify(x).toLowerCase().includes(search.toLowerCase())&&(!filter||String(x.active)===filter)).map(x=><tr key={x._id}><td><button className="quiet" onClick={()=>setDetail(x)}>{x.vehicleType}</button></td><td>{x.makeModel}</td><td>1</td>{["tripRate","overtimeRate"].map(k=><td key={k}>{Number(x[k]||0).toFixed(2)}</td>)}<td>{x.active?"Active":"Inactive"}</td>{canEdit&&<td>{showDeleted?<button type="button" className="quiet" disabled={busy} onClick={()=>restore(x._id)}>Restore</button>:<button type="button" className="danger" disabled={busy} onClick={()=>archive(x._id)}>Delete</button>}</td>}</tr>)}</tbody></table></div>}
+        {entity === "tripRates" && <div className="sheet-scroll"><table className="trip-sheet"><thead><tr><th>Vehicle type</th><th>Vehicle make / model</th><th>0-50 KM</th><th>Above 50-150 KM</th><th>Above 150 KM / KM</th><th>Detention after 8 hrs</th><th>PNQ detention after 16 hrs</th><th>Status</th>{canEdit&&<th>Action</th>}</tr></thead><tbody>{records.data?.filter(x=>JSON.stringify({...x,customerName:customers.data?.find(c=>c._id===String(x.customerId))?.companyName}).toLowerCase().includes(search.toLowerCase()) && (!filter || String(x.active)===filter)).map(x=><tr key={x._id}><td><button className="quiet" onClick={()=>setDetail(x)}>{x.vehicleType}</button></td><td>{x.makeModel}</td>{["upTo50","upTo150","above150","overtimeRate","pnqOvertimeRate"].map(k=><td key={k}>{Number(x[k]||0).toFixed(2)}</td>)}<td>{x.active ? "Active" : "Inactive"}</td>{canEdit&&<td>{showDeleted?<button type="button" className="quiet" disabled={busy} onClick={()=>restore(x._id)}>Restore</button>:<button type="button" className="danger" disabled={busy} onClick={()=>archive(x._id)}>Delete</button>}</td>}</tr>)}</tbody></table></div>}
 
-        {entity === "brandedLogs" && <TripScroll><table className="trip-sheet"><thead><tr>{["Status","Date","Vehicle no.","Opening KM","Closing KM","Total KM","Opening time","Closing time","Total hours","Additional service charges","Domestic airport entry","Actions"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{records.data?.filter(x=>String(x.date).slice(0,7)===logMonth && (!logVehicle || x.vehicleId===logVehicle) && JSON.stringify(x).toLowerCase().includes(search.toLowerCase())).map(x=><TripRow key={x._id} id={x._id} label={x.logId || String(x.date).slice(0,10)} onOpen={()=>setDetail(x)}><td><Badge>Active · Saved</Badge></td><td><button className="quiet" onClick={()=>setDetail(x)}>{String(x.date).slice(0,10)}</button></td><td>{vehicles.data?.find(v=>v._id===x.vehicleId)?.vehicleNumber}</td><td>{x.held?"Loaded / held: "+x.holdLocation:x.openingKm}</td><td>{x.held?x.holdLocation:x.closingKm}</td><td>{x.distanceKm}</td><td>{x.openingTime}</td><td>{x.closingTime}</td><td>{x.totalHours}</td><td>{adcAmounts.has(x._id)?Number(adcAmounts.get(x._id)).toFixed(2):"Choose billing shift"}</td><td>{Number(x.airportFee||0).toFixed(2)}</td><td>{canEdit&&<button className="quiet" onClick={()=>setEdit({...x})}>Edit trip</button>}</td></TripRow>)}</tbody></table></TripScroll>}
-        {entity === "accPasses" && <><p>Save one total per billing customer, site and calendar month. Charged once when that month has selected trips.</p><div className="sheet-scroll"><table className="trip-sheet"><thead><tr><th>Billing customer</th><th>Site</th><th>Month</th><th>ACC daily & monthly pass</th><th></th></tr></thead><tbody>{records.data?.filter(x=>JSON.stringify(x).toLowerCase().includes(search.toLowerCase())).map(x=><tr key={x._id}><td>{customers.data?.find(c=>c._id===x.customerId)?.companyName}</td><td>{x.site}</td><td>{x.month}</td><td>₹{Number(x.amount||0).toFixed(2)}</td><td><button className="quiet" onClick={()=>setDetail(x)}>View / edit</button></td></tr>)}</tbody></table></div></>}
+        {entity === "brandedLogs" && <TripScroll><table className="trip-sheet"><thead><tr>{["Status","Date","Vehicle no.","Opening KM","Closing KM","Total KM","Opening time","Closing time","Total hours","Additional service charges","Domestic airport entry","Actions"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{records.data?.filter(x=>String(x.date).slice(0,7)===logMonth && (!logVehicle || x.vehicleId===logVehicle) && JSON.stringify(x).toLowerCase().includes(search.toLowerCase())).map(x=><TripRow key={x._id} id={x._id} label={x.logId || String(x.date).slice(0,10)} onOpen={()=>setDetail(x)}><td><Badge>{showDeleted?"Deleted":"Active · Saved"}</Badge></td><td><button className="quiet" onClick={()=>setDetail(x)}>{String(x.date).slice(0,10)}</button></td><td>{vehicles.data?.find(v=>v._id===x.vehicleId)?.vehicleNumber}</td><td>{x.held?"Loaded / held: "+x.holdLocation:x.openingKm}</td><td>{x.held?x.holdLocation:x.closingKm}</td><td>{x.distanceKm}</td><td>{x.openingTime}</td><td>{x.closingTime}</td><td>{x.totalHours}</td><td>{adcAmounts.has(x._id)?Number(adcAmounts.get(x._id)).toFixed(2):"Choose billing shift"}</td><td>{Number(x.airportFee||0).toFixed(2)}</td><td>{canEdit&&(showDeleted?<button type="button" className="quiet" disabled={busy} onClick={()=>restore(x._id)}>Restore</button>:<div className="actions" style={{margin:0}}><button type="button" className="quiet" onClick={()=>setEdit({...x})}>Edit</button><button type="button" className="danger" disabled={busy} onClick={()=>archive(x._id)}>Delete</button></div>)}</td></TripRow>)}</tbody></table></TripScroll>}
+        {entity === "accPasses" && <><p>Save one total per billing customer, site and calendar month. Charged once when that month has selected trips.</p><div className="sheet-scroll"><table className="trip-sheet"><thead><tr><th>Billing customer</th><th>Site</th><th>Month</th><th>ACC daily & monthly pass</th><th>Actions</th></tr></thead><tbody>{records.data?.filter(x=>JSON.stringify(x).toLowerCase().includes(search.toLowerCase())).map(x=><tr key={x._id}><td>{customers.data?.find(c=>c._id===x.customerId)?.companyName}</td><td>{x.site}</td><td>{x.month}</td><td>₹{Number(x.amount||0).toFixed(2)}</td><td><div className="actions" style={{margin:0}}><button type="button" className="quiet" onClick={()=>setDetail(x)}>View / edit</button>{canEdit&&(showDeleted?<button type="button" className="quiet" disabled={busy} onClick={()=>restore(x._id)}>Restore</button>:<button type="button" className="danger" disabled={busy} onClick={()=>archive(x._id)}>Delete</button>)}</div></td></tr>)}</tbody></table></div></>}
         <div className="card-grid" style={["tripRates","cityRates","brandedLogs","accPasses","routes"].includes(entity) ? {display:"none"} : undefined}>
 
           {records.data
@@ -441,30 +469,54 @@ export default function Masters({ entity, user, vehicleKind }) {
 
               <div className="actions">
 
-                <button
+                {entity === "vehicles" && !detail.archived && (
+                  <Link
+                    className="button quiet"
+                    to={"/maintenance?vehicleId=" + detail._id}
+                    onClick={() => setDetail(null)}
+                  >
+                    Maintenance records
+                  </Link>
+                )}
 
-                  onClick={() => {
-
-                    setEdit({ ...detail,...(entity==="routes"&&detail.category==="Regular"?{category:"Special",site:routeSite(detail)}:{}),...(entity==="vehicles"?{parkingMonthly:Number(detail.parkingMonthly||0)+Number(detail.tollEntryMonthly||0),tollEntryMonthly:0}:{}) });
-
-                    setDetail(null);
-
-                  }}
-
-                >
-
-                  Edit record
-
-                </button>
-
-                {entity !== "users" && (
-
-                  <button disabled={busy} className="danger" onClick={archive}>
-
-                    Archive
-
+                {detail.archived ? (
+                  <button disabled={busy} onClick={() => restore(detail._id)}>
+                    Restore record
                   </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => {
+                        setEdit({
+                          ...detail,
+                          ...(entity === "routes" && detail.category === "Regular"
+                            ? { category: "Special", site: routeSite(detail) }
+                            : {}),
+                          ...(entity === "vehicles"
+                            ? {
+                                parkingMonthly:
+                                  Number(detail.parkingMonthly || 0) +
+                                  Number(detail.tollEntryMonthly || 0),
+                                tollEntryMonthly: 0,
+                              }
+                            : {}),
+                        });
+                        setDetail(null);
+                      }}
+                    >
+                      Edit record
+                    </button>
 
+                    {entity !== "users" && (
+                      <button
+                        disabled={busy}
+                        className="danger"
+                        onClick={() => archive(detail._id)}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </>
                 )}
 
               </div>
@@ -541,7 +593,7 @@ export default function Masters({ entity, user, vehicleKind }) {
 
                     "stateCode",
 
-                  ].includes(f.name) || entity==="vehicles"&&["insuranceExpiry","pucExpiry","fitnessExpiry","advertisingExpiry"].includes(f.name)}
+                  ].includes(f.name) || (entity==="vehicles"&&["insuranceExpiry","pucExpiry","fitnessExpiry","advertisingExpiry"].includes(f.name)) || (entity==="brandedLogs"&&f.name==="shiftHours")}
 
                   options={entity==="vehicles"&&!edit.branded ? undefined : optionsFor(f.name) || f.options}
 

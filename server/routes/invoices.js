@@ -15,6 +15,8 @@ import { getCompanyProfile } from "../services/companyProfileService.js";
 import { wrap, ok, AppError } from "../utils/errors.js";
 import { z } from "zod";
 import { prepareFleet, totalLines, reviewHash } from "../services/fleetBillingService.js";
+import { money } from "../services/tripCalculationService.js";
+import { addDaysIso } from "../../shared/invoiceDueDate.js";
 const r = Router();
 r.use(operations);
 r.get(
@@ -69,6 +71,19 @@ async function prepare(input, session) {
       if(await BillingClaim.exists({key}).session(session||null))continue;
       lines.push({description:`Monthly passes / toll, entry & parking - ${month}`,category:"Adhoc monthly parking",vehicleId:String(trip.vehicleId),vehicleNumber:trip.vehicleNumber,quantity:1,rate:row.monthlyParking,amount:row.monthlyParking,taxable:false});keys.push(key);parkingSnapshots.set(String(row._id),row.monthlyParking);
     }
+  } else if (input.billingType === "Manual") {
+    trips = [];
+    vehicles = [];
+    keys = [];
+    from = new Date(input.periodFrom || input.invoiceDate);
+    to = new Date(input.periodTo || input.invoiceDate);
+    lines = input.manualItems.map((item) => ({
+      description: item.description,
+      quantity: item.quantity,
+      rate: item.rate,
+      amount: money(new Decimal(item.quantity).mul(item.rate)),
+      taxable: item.taxable,
+    }));
   } else {
     const fleet=await prepareFleet(input,session);
     ({trips,lines,vehicles,keys}=fleet);
@@ -78,6 +93,7 @@ async function prepare(input, session) {
   if (!lines.length || !lines.some(l=>l.amount>0)) throw new AppError("No billable charges for this selection");
   if (await BillingClaim.exists({key:{$in:keys}}).session(session || null)) throw new AppError("This billing component overlaps an issued invoice. Select an unbilled period",409);
   const profile=await getCompanyProfile(session);
+  const dueDate=addDaysIso(input.invoiceDate, profile.invoiceDueDays ?? 45);
   const totals=totalLines(lines);
   const calc=calculateInvoice(totals.taxable,{...input,nonTaxableAmount:totals.nonTaxable},profile.stateCode);
   const invoiceMonth=from.toLocaleDateString("en-IN",{month:"long",year:"numeric",timeZone:"Asia/Kolkata"});
@@ -86,13 +102,13 @@ async function prepare(input, session) {
     entries:t.adhocService==="Kilometre"?t.entries.map(e=>{const {customerName,...entry}=e.toObject?e.toObject():e;return entry;}):t.entries,totalHours:t.totalHours,baseDutyHours:t.baseDutyHours,overtimeHours:t.overtimeHours,
     baseAmount:t.baseAmount,overtimeAmount:t.overtimeAmount,extraAmount:t.extraAmount,totalAmount:t.totalAmount,
     distanceKm:t.distanceKm,customerId:{companyName:c.companyName},status:t.status}));
-  const data={...input,...calc,nonTaxableAmount:totals.nonTaxable,
+  const data={...input,dueDate,...calc,nonTaxableAmount:totals.nonTaxable,
     tripIds:input.billingType === "Adhoc" ? input.tripIds : [],
     supportingTripIds:trips.map(t=>t._id),tripSnapshot,lineItems:lines,
     narration:{billingType:input.billingType,site:input.site,vehicles,lines,periodCharges:input.periodCharges},
     invoicedTo:c.companyName,billingAddress:c.address,gstin:c.gstin,dhlGstin:c.dhlGstin,state:c.state,
-    periodFrom:from,periodTo:to,invoiceMonth,location:input.site || [...new Set(trips.map(t=>t.dropLocation))].join(", "),
-    description:input.description || input.billingType + " transportation services for " + (input.site || "selected trips") + " for " + invoiceMonth + ".",
+    periodFrom:from,periodTo:to,invoiceMonth,location:input.site || (trips.length ? [...new Set(trips.map(t=>t.dropLocation))].join(", ") : (c.city || input.placeOfSupply)),
+    description:input.description || (input.billingType === "Manual" ? input.manualItems.map(m=>m.description).join(", ") : input.billingType + " transportation services for " + (input.site || "selected trips") + " for " + invoiceMonth + "."),
     amountInWords:amountInWords(calc.totalAmount),companySnapshot:profile};
   return {...data,claimKeys:keys,reviewToken:reviewHash(data)};
 }
@@ -130,7 +146,7 @@ r.post(
         [{ ...data, invoiceNumber: number, createdBy: req.user._id }],
         { session: s },
       );
-      await BillingClaim.insertMany(data.claimKeys.map(key=>({key,invoiceId:doc._id})),{session:s});
+      if (data.claimKeys.length) await BillingClaim.insertMany(data.claimKeys.map(key=>({key,invoiceId:doc._id})),{session:s});
       for (const tripId of input.billingType === "Adhoc" ? input.tripIds : []) {
         const t = await Trip.findById(tripId).session(s);
         if (!["Approved", "Completed"].includes(t.status))

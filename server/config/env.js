@@ -19,6 +19,7 @@ export const company = () => ({
   disputeClause: process.env.COMPANY_DISPUTE_CLAUSE || "",
   interestClause: process.env.COMPANY_INTEREST_CLAUSE || "",
   paymentClause: process.env.COMPANY_PAYMENT_CLAUSE || "",
+  invoiceDueDays: Number(process.env.INVOICE_DUE_DAYS || 45),
 });
 export function validateEnv() {
   if (

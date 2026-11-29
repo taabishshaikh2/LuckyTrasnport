@@ -895,3 +895,176 @@ test("expiry emails are daily, concurrency safe, retry failures and stop after r
   await ReminderSettings.updateOne({_id:"expiry"},{$set:{enabled:false}});assert.equal((await runExpiryReminders({now,send,configured:true})).reason,"disabled");
  }finally{await Vehicle.deleteOne({_id:vehicle._id});await ReminderDelivery.deleteMany({vehicleId:vehicle._id});await ReminderSettings.deleteOne({_id:"expiry"});if(previousKey===undefined)delete process.env.RESEND_API_KEY;else process.env.RESEND_API_KEY=previousKey;if(previousFrom===undefined)delete process.env.REMINDER_EMAIL_FROM;else process.env.REMINDER_EMAIL_FROM=previousFrom;}
 });
+
+test("maintenance, roster, undo/restore, auto due date, manual invoice, and branded without vehicle shift", async () => {
+  const { VehicleMaintenance, DriverRoster, CompanyProfile, Customer, CityRate, BrandedLog } = await import("../models/index.js");
+  const parseXlsx = (req) => req.buffer(true).parse((res, cb) => { const c = []; res.on("data", (d) => c.push(d)); res.on("end", () => cb(null, Buffer.concat(c))); });
+
+  const veh = await Vehicle.create({ vehicleNumber: "MH02MNT9001", vehicleType: "17 FT", branded: true, adcRate: 1500, status: "Active" });
+  const cust = await Customer.create({ companyName: "QA Manual Customer", stateCode: "27", state: "Maharashtra", address: "Mumbai" });
+  const rate = await CityRate.create({ rateId: "CITY-QA-901", vehicleType: "QA-TRUCK-901", tripRate: 1200, overtimeRate: 200, active: true });
+
+  try {
+    // 1. Vehicle Maintenance CRUD + delete + restore + exports (with and without amount)
+    const m1 = await post("/masters/maintenance", { vehicleId: String(veh._id), workDone: "PUC & Insurance", date: "2026-11-02", location: "Andheri RTO", invoiceNumber: "INV-M1", amount: 4200 });
+    assert.equal(m1.status, 201, JSON.stringify(m1.body));
+    const m2 = await post("/masters/maintenance", { vehicleId: String(veh._id), workDone: "Washing", date: "2026-11-05", location: "Yard" });
+    assert.equal(m2.status, 201);
+
+    assert.equal((await request(app).delete("/api/masters/maintenance/" + m2.body.data._id).set("Authorization", "Bearer " + token)).status, 200);
+    assert.equal((await get("/masters/maintenance?vehicleId=" + veh._id)).body.data.length, 1);
+    assert.equal((await get("/masters/maintenance?archived=true&vehicleId=" + veh._id)).body.data.length, 1);
+    assert.equal((await post("/masters/maintenance/" + m2.body.data._id + "/restore", {})).status, 200);
+    assert.equal((await get("/masters/maintenance?vehicleId=" + veh._id)).body.data.length, 2);
+
+    const expWith = await parseXlsx(get("/exports/maintenance.xlsx?vehicleId=" + veh._id + "&includeAmount=true"));
+    assert.equal(expWith.status, 200);
+    const rowsWith = XLSX.utils.sheet_to_json(XLSX.read(expWith.body, { type: "buffer" }).Sheets[veh.vehicleNumber], { header: 1 });
+    assert.equal(rowsWith.at(-1)[0], "TOTAL");
+    assert.equal(rowsWith.at(-1).at(-1), 4200);
+
+    const expAllWithout = await parseXlsx(get("/exports/maintenance.xlsx?includeAmount=false"));
+    assert.equal(expAllWithout.status, 200);
+    const rowsWithout = XLSX.utils.sheet_to_json(XLSX.read(expAllWithout.body, { type: "buffer" }).Sheets.Maintenance, { header: 1 });
+    assert.ok(!rowsWithout[4].includes("AMOUNT (INR)"));
+
+    // 2. Delete & restore master rate
+    assert.equal((await request(app).delete("/api/masters/cityRates/" + rate._id).set("Authorization", "Bearer " + token)).status, 200);
+    assert.equal((await get("/masters/cityRates?archived=true")).body.data.some((r) => r._id === String(rate._id)), true);
+    assert.equal((await post("/masters/cityRates/" + rate._id + "/restore", {})).status, 200);
+
+    // 3. Driver Roster bulk + delete/restore + Excel export on date basis
+    const putRoster = await request(app).put("/api/driver-roster/bulk").set("Authorization", "Bearer " + token).send({
+      entries: [
+        { roleType: "DRIVER", location: "BOM GTW", vehicleId: String(veh._id), personName: "Ramesh", date: "2026-11-01", shift: "1ST" },
+        { roleType: "DRIVER", location: "BOM GTW", vehicleId: String(veh._id), personName: "Ramesh", date: "2026-11-02", shift: "W/OFF" },
+        { roleType: "SUPERVISOR", location: "BOM GTW", personName: "Supervisor One", contactNo: "9876543210", date: "2026-11-01", shift: "7:00 TO 3:00PM" },
+      ],
+    });
+    assert.equal(putRoster.status, 200);
+    const rosterList = await get("/driver-roster?from=2026-11-01&to=2026-11-03");
+    assert.equal(rosterList.body.data.length, 3);
+    const firstId = rosterList.body.data[0]._id;
+    assert.equal((await request(app).delete("/api/driver-roster/" + firstId).set("Authorization", "Bearer " + token)).status, 200);
+    assert.equal((await post("/driver-roster/" + firstId + "/restore", {})).status, 200);
+
+    const rosterExp = await parseXlsx(get("/exports/driver-roster.xlsx?from=2026-11-01&to=2026-11-03&location=BOM%20GTW"));
+    assert.equal(rosterExp.status, 200);
+    const rosterBook = XLSX.read(rosterExp.body, { type: "buffer" });
+    assert.deepEqual(rosterBook.SheetNames, ["DRIVER", "SUPERVISOR"]);
+
+    // 4. Auto dueDate (45 days default, configurable in Settings) + Manual invoice
+    const invPreview = await post("/invoices/preview", {
+      customerId: String(cust._id),
+      billingType: "Manual",
+      invoiceDate: "2026-01-01",
+      stateCode: "27",
+      placeOfSupply: "Maharashtra",
+      cgstRate: 9,
+      sgstRate: 9,
+      igstRate: 0,
+      manualItems: [{ description: "Spare tyre", quantity: 1, rate: 1000, taxable: true }],
+      taxConfirmed: true,
+    });
+    assert.equal(invPreview.status, 200, JSON.stringify(invPreview.body));
+    assert.equal(invPreview.body.data.dueDate, "2026-02-15");
+    assert.equal(invPreview.body.data.totalAmount, 1180);
+
+    const issuedManual = await post("/invoices", {
+      customerId: String(cust._id),
+      billingType: "Manual",
+      invoiceDate: "2026-01-01",
+      stateCode: "27",
+      placeOfSupply: "Maharashtra",
+      cgstRate: 9,
+      sgstRate: 9,
+      igstRate: 0,
+      manualItems: [{ description: "Spare tyre", quantity: 1, rate: 1000, taxable: true }],
+      taxConfirmed: true,
+      expectedTotal: 1180,
+      reviewToken: invPreview.body.data.reviewToken,
+    });
+    assert.equal(issuedManual.status, 201, JSON.stringify(issuedManual.body));
+    assert.equal(new Date(issuedManual.body.data.dueDate).toISOString().slice(0, 10), "2026-02-15");
+
+    // Change invoiceDueDays in settings to 30
+    const currentSettings = (await get("/settings")).body.data;
+    const updatedSettings = await request(app).patch("/api/settings").set("Authorization", "Bearer " + token).send({ ...currentSettings, invoiceDueDays: 30 });
+    assert.equal(updatedSettings.status, 200);
+    const invPreview30 = await post("/invoices/preview", {
+      customerId: String(cust._id),
+      billingType: "Manual",
+      invoiceDate: "2026-01-01",
+      stateCode: "27",
+      placeOfSupply: "Maharashtra",
+      cgstRate: 0,
+      sgstRate: 0,
+      igstRate: 0,
+      manualItems: [{ description: "Mirror", quantity: 1, rate: 500, taxable: true }],
+      taxConfirmed: true,
+    });
+    assert.equal(invPreview30.body.data.dueDate, "2026-01-31");
+
+    // 5. Branded variable billing works with NO shiftHours on Vehicle (shift comes from BrandedLog)
+    const blog = await post("/masters/brandedLogs", {
+      shiftHours: 8,
+      customerId: String(cust._id),
+      vehicleId: String(veh._id),
+      date: "2026-11-01",
+      openingKm: 100,
+      closingKm: 100,
+      openingTime: "07:00",
+      closingTime: "15:00",
+    });
+    assert.equal(blog.status, 201, JSON.stringify(blog.body));
+    const brandedPreview = await post("/invoices/preview", {
+      customerId: String(cust._id),
+      billingType: "Variable",
+      site: "Branded",
+      vehicleIds: [String(veh._id)],
+      periodFrom: "2026-11-01",
+      periodTo: "2026-11-01",
+      invoiceDate: "2026-11-02",
+      stateCode: "27",
+      placeOfSupply: "Maharashtra",
+      cgstRate: 9,
+      sgstRate: 9,
+      igstRate: 0,
+      taxConfirmed: true,
+    });
+    assert.equal(brandedPreview.status, 400); // 8h worked == 8h included -> 0 billable charges (proves no vehicle.shiftHours error!)
+    assert.match(brandedPreview.body.message, /No billable charges/);
+
+    // 6. Delete only blocked when an active invoice exists; central /api/archive lists and restores
+    const { Route, Rate } = await import("../models/index.js");
+    const route = await Route.create({ routeId: "R-QA-ARCH", routeName: "QA Archive Route", pickupLocation: "A", dropLocation: "B", category: "Special" });
+    const legacyRate = await Rate.create({ rateId: "RATE-QA-ARCH", routeId: route._id, vehicleType: "17 FT", billingMethod: "Fixed Trip Rate", effectiveFrom: new Date("2026-01-01"), active: true });
+    const draftTrip = await Trip.create({ tripId: "TRIP-QA-ARCH", vehicleId: veh._id, customerId: cust._id, routeId: route._id, status: "Draft", periodFrom: new Date("2026-11-01"), periodTo: new Date("2026-11-01"), vehicleNumber: veh.vehicleNumber, totalAmount: 0 });
+    try {
+      // Unbilled draft trip and unbilled active rate do NOT block delete
+      assert.equal((await request(app).delete("/api/masters/routes/" + route._id).set("Authorization", "Bearer " + token)).status, 200);
+      assert.equal((await request(app).delete("/api/masters/vehicles/" + veh._id).set("Authorization", "Bearer " + token)).status, 200);
+      const archiveList = await get("/archive");
+      assert.equal(archiveList.status, 200);
+      assert.ok(archiveList.body.data.some((x) => x._id === String(veh._id) && x.category === "Vehicles"));
+      assert.ok(archiveList.body.data.some((x) => x._id === String(route._id) && x.category === "Locations / Routes"));
+      assert.equal((await post("/masters/routes/" + route._id + "/restore", {})).status, 200);
+      assert.equal((await post("/masters/vehicles/" + veh._id + "/restore", {})).status, 200);
+      // Customer with issued non-cancelled Manual invoice IS blocked from delete
+      assert.equal((await request(app).delete("/api/masters/customers/" + cust._id).set("Authorization", "Bearer " + token)).status, 409);
+    } finally {
+      await Trip.deleteOne({ _id: draftTrip._id });
+      await Rate.deleteOne({ _id: legacyRate._id });
+      await Route.deleteOne({ _id: route._id });
+    }
+  } finally {
+    await VehicleMaintenance.deleteMany({});
+    await DriverRoster.deleteMany({});
+    await BrandedLog.deleteMany({ vehicleId: veh._id });
+    await Invoice.deleteMany({ customerId: cust._id });
+    await CompanyProfile.deleteOne({ _id: "company" });
+    await CityRate.deleteOne({ _id: rate._id });
+    await Customer.deleteOne({ _id: cust._id });
+    await Vehicle.deleteOne({ _id: veh._id });
+  }
+});

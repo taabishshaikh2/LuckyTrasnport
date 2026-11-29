@@ -28,6 +28,7 @@ export const companyProfileSchema = z
     disputeClause: z.string().trim().max(10000),
     interestClause: z.string().trim().max(10000),
     paymentClause: z.string().trim().max(10000),
+    invoiceDueDays: z.coerce.number().int().min(0).max(365).default(45),
   })
   .strict()
   .refine(

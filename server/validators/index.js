@@ -159,7 +159,34 @@ export const masterSchemas = {
       (v) => !v.effectiveTo || v.effectiveTo >= v.effectiveFrom,
       "Effective end must follow start",
     ),
+  maintenance: z.object({
+    vehicleId: id,
+    workDone: required,
+    date,
+    location: required,
+    invoiceNumber: str.max(120).optional().default(""),
+    amount: z.preprocess(
+      (v) => (v === "" || v === null || v === undefined ? null : v),
+      num.nullable().optional().default(null),
+    ),
+    notes: optional,
+  }),
 };
+export const driverRosterEntrySchema = z.object({
+  roleType: z.enum(["DRIVER", "SUPERVISOR"]).default("DRIVER"),
+  location: str.min(1).max(120).default("BOM GTW"),
+  vehicleId: optId,
+  vehicleNumber: str.max(60).optional().default(""),
+  driverId: optId,
+  personName: required,
+  contactNo: str.max(40).optional().default(""),
+  sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
+  date,
+  shift: str.min(1).max(60),
+});
+export const driverRosterBulkSchema = z.object({
+  entries: z.array(driverRosterEntrySchema).min(1).max(2000),
+});
 const time = z
   .union([str.regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:mm"), z.literal("")])
   .optional();
@@ -228,22 +255,29 @@ const vehicleMetrics = z.object({
   parkingFraction: num.max(1).optional(), managementFraction: num.max(1).optional(),
   reason: optional,
 });
+export const manualItemSchema = z.object({
+  description: required,
+  quantity: num.positive().default(1),
+  rate: num,
+  taxable: z.boolean().default(true),
+});
 export const invoiceSchema = z
   .object({
     customerId: id,
-    billingType: z.enum(["Fixed", "Variable", "Adhoc"]).default("Adhoc"),
+    billingType: z.enum(["Fixed", "Variable", "Adhoc", "Manual"]).default("Adhoc"),
     site: site.optional(), periodFrom: optDate, periodTo: optDate,
     vehicleIds: z.array(id).max(100).default([]).refine(v => new Set(v).size === v.length, "Duplicate vehicle selection"),
     managerIds:z.array(id).max(100).default([]).refine(v=>new Set(v).size===v.length,"Duplicate manager selection"),
     metrics: z.array(vehicleMetrics).max(100).default([]).refine(v => new Set(v.map(m => m.vehicleId)).size === v.length, "Duplicate vehicle metrics"),
     includeParking:z.boolean().default(true),
     periodCharges: z.array(periodChargeSchema).max(100).default([]),
+    manualItems: z.array(manualItemSchema).max(200).default([]),
     tripIds: z
       .array(id)
       .max(2000)
       .refine((v) => new Set(v).size === v.length, "Duplicate trip selection").default([]),
     invoiceDate: date,
-    dueDate: date,
+    dueDate: optDate,
     stateCode: str.regex(/^\d{2}$/),
     placeOfSupply: required,
     sacNo: str.regex(/^\d{6}$/).default("996601"),
@@ -255,10 +289,10 @@ export const invoiceSchema = z
     taxConfirmed: z.literal(true),
   })
   .refine(
-    (v) => v.dueDate >= v.invoiceDate,
+    (v) => !v.dueDate || v.dueDate >= v.invoiceDate,
     "Due date must follow invoice date",
   ).refine(v => !v.periodFrom || !v.periodTo || v.periodTo >= v.periodFrom, "Period end must follow start")
-  .refine(v => v.billingType === "Adhoc" ? v.tripIds.length > 0 : !!(v.site && v.periodFrom && v.periodTo && v.vehicleIds.length), "Select trips for Adhoc, or site, period and vehicles for fleet billing");
+  .refine(v => v.billingType === "Adhoc" ? v.tripIds.length > 0 : v.billingType === "Manual" ? v.manualItems.length > 0 : !!(v.site && v.periodFrom && v.periodTo && v.vehicleIds.length), "Select trips for Adhoc, add items for Manual, or select site, period and vehicles for fleet billing");
 export const paymentSchema = z.object({
   invoiceId: id,
   paymentDate: date,

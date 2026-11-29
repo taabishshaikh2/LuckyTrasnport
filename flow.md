@@ -56,7 +56,7 @@ main.jsx /trips/new -> features/AdhocTripForm.jsx.
 
 pages/Invoices.jsx / features/BillingInvoiceForm.jsx -> routes/invoices.js.
 
-- prepare() loads the billing customer and branches by billingType: Adhoc selects approved/completed trips; fleet billing invokes fleetBillingService.js prepareFleet() and its applicable billing service.
+- prepare() loads the billing customer and company profile, computes `dueDate = addDaysIso(invoiceDate, profile.invoiceDueDays ?? 45)`, and branches by billingType: `Adhoc` selects approved/completed trips; `Manual` builds line items from `manualItems` without trip/billing claims; `Fixed`/`Variable` invoke fleetBillingService.js prepareFleet() and its applicable billing service (reading `shiftHours` from `BrandedLog` or invoice override without requiring `vehicle.shiftHours`).
 - Lines -> totalLines() -> invoiceCalculationService.js calculateInvoice() for tax/rounding. Customer/company/trip snapshots and reviewHash() produce the review result.
 - Issue requests re-prepare and check reviewed data; transaction/billing claims protect against duplicate billing. Saved invoice snapshots preserve issued amounts.
 - Payment requests use paymentService.js recordPayment(); invoiceBalance() supplies received/outstanding values.
@@ -66,17 +66,23 @@ pages/Invoices.jsx / features/BillingInvoiceForm.jsx -> routes/invoices.js.
 
 pages/Gst.jsx -> routes/gst.js (operations permission).
 
-- records(query) validates dates -> loads Invoice, GstRecord and Payment -> shared/gst.js combineGstRows() -> API rows. Invoice bill keys suppress duplicate imported rows.
+- records(query) validates dates -> loads Invoice, active (`archived: { $ne: true }`) GstRecord and Payment -> shared/gst.js combineGstRows() -> API rows. Invoice bill keys suppress duplicate imported rows.
 - Export uses the same record mapping -> gstService.js gstWorkbook().
-- Import parses the uploaded workbook using parseGstWorkbook(), validates/previews rows and confirms accepted historical records. These are GstRecord entries, not new invoices.
+- Import parses the uploaded workbook using parseGstWorkbook(), validates/previews rows and confirms accepted historical records. Imported GstRecord rows can be archived (`DELETE /api/gst/:id`) and restored (`POST /api/gst/:id/restore`); Invoice rows remain governed by invoice cancellation.
 
 ## 8. Vehicle expiry and Settings branch
 
 - Vehicle master forms -> features/masterConfig.js -> routes/masters.js -> validators/index.js -> Vehicle model. Checked insurance, PUC, fitness permit and advertising permit require respective expiry dates.
+- Master entities support soft delete (`DELETE /api/masters/:entity/:id`, blocking only when a non-cancelled invoice or `BillingClaim` exists for that record) and restore (`POST /api/masters/:entity/:id/restore`, exposed via `Show deleted` and `Undo delete` in `Masters.jsx` and centrally via `GET /api/archive` -> `pages/Archive.jsx`).
 - pages/Home.jsx -> features/ExpiryAlerts.jsx -> routes/reminders.js alerts -> expiryReminderService.js getExpiryAlerts() -> shared/vehicleExpiry.js date/window rules (tracking insurance, PUC, fitness permit and advertising permit). This works independently of email enablement.
-- pages/Settings.jsx -> ReminderSettings.jsx -> reminders settings endpoints (admin-only); ShiftSettings.jsx -> /api/settings/shifts -> shiftSettingsService.js, ShiftSettings model and Audit.
+- pages/Settings.jsx -> ReminderSettings.jsx -> reminders settings endpoints (admin-only); ShiftSettings.jsx -> /api/settings/shifts -> shiftSettingsService.js, ShiftSettings model and Audit; CompanyProfile includes `invoiceDueDays` (default 45); `POST /api/settings/clear-test-data` (and `server/scripts/clearTestData.js --confirm`) clears non-Admin operational/master data via `clearAllTestData()`.
 - Scheduler tick() -> runExpiryReminders() -> settings/config checks -> eligible vehicle documents -> per-document/day/recipient delivery claim -> recheck current eligibility -> sendReminderEmail() -> Resend -> delivery state update. Failures are handled without making trip/vehicle saves depend on email.
 - The standalone reminder entry connects to MongoDB and invokes the same worker. No GitHub Actions workflow or external trigger endpoint is configured in this baseline. A sleeping web process cannot run its timer.
+
+## 9. Vehicle Maintenance and Driver Roster branches
+
+- pages/Maintenance.jsx -> `/api/masters/maintenance` (`VehicleMaintenance` model, delete/restore) and `/api/exports/maintenance.xlsx` -> `maintenanceRosterExportService.js maintenanceWorkbook()` supporting per-vehicle and all-vehicles exports with or without amounts.
+- pages/DriverRoster.jsx -> `/api/driver-roster` (`routes/roster.js`, `DriverRoster` model, bulk upsert and batch archive/restore) and `/api/exports/driver-roster.xlsx` -> `maintenanceRosterExportService.js driverRosterWorkbook()` generating `DRIVER` and `SUPERVISOR` sheets for any selected date range.
 
 ## Maintenance checklist
 

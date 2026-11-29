@@ -3,7 +3,8 @@ import XLSX from "xlsx-js-style";
 import {brandedHeaders} from "../services/brandedImportService.js";
 import { getCompanyProfile } from "../services/companyProfileService.js";
 import { Router } from "express";
-import { AccPass, Trip, Invoice, BrandedLog,WeeklyOff,Vehicle,FleetRate,FuelCharge } from "../models/index.js";
+import { AccPass, Trip, Invoice, BrandedLog,WeeklyOff,Vehicle,FleetRate,FuelCharge,VehicleMaintenance,DriverRoster } from "../models/index.js";
+import { maintenanceWorkbook, driverRosterWorkbook } from "../services/maintenanceRosterExportService.js";
 import { operations } from "../middleware/auth.js";
 import { id } from "../validators/index.js";
 import {
@@ -122,6 +123,73 @@ r.get(
         : await invoiceDocx(i, b),
       i.invoiceNumber+(section==="narration"?"-narration":""),
       req.params.format,
+    );
+  }),
+);
+r.get(
+  "/maintenance.xlsx",
+  wrap(async (req, res) => {
+    const includeAmount = req.query.includeAmount !== "false";
+    const filter = { archived: false };
+    let vehicle = null;
+    if (req.query.vehicleId) {
+      const vid = id.parse(String(req.query.vehicleId));
+      vehicle = await Vehicle.findById(vid).lean();
+      if (!vehicle) throw new AppError("Vehicle not found", 404);
+      filter.vehicleId = vid;
+    }
+    const from = req.query.from ? String(req.query.from) : "";
+    const to = req.query.to ? String(req.query.to) : "";
+    if (from && !/^\d{4}-\d{2}-\d{2}$/.test(from)) throw new AppError("Invalid from date");
+    if (to && !/^\d{4}-\d{2}-\d{2}$/.test(to)) throw new AppError("Invalid to date");
+    if (from && to && from > to) throw new AppError("To date must follow From date");
+    if (from || to) {
+      filter.date = {
+        ...(from ? { $gte: new Date(from) } : {}),
+        ...(to ? { $lte: new Date(to) } : {}),
+      };
+    }
+    const records = await VehicleMaintenance.find(filter).sort({ date: 1 }).limit(5000).lean();
+    const vehicles = vehicle
+      ? [vehicle]
+      : await Vehicle.find({ _id: { $in: records.map((x) => x.vehicleId) } }).lean();
+    const vehiclesById = new Map(vehicles.map((v) => [String(v._id), v]));
+    const company = await getCompanyProfile();
+    const prefix = vehicle ? vehicle.vehicleNumber : "all-vehicles";
+    const suffix = includeAmount ? "with-amount" : "without-amount";
+    send(
+      res,
+      maintenanceWorkbook(records, vehiclesById, { vehicle, from, to, includeAmount, company }),
+      `maintenance-${prefix}-${suffix}`,
+      "xlsx",
+    );
+  }),
+);
+r.get(
+  "/driver-roster.xlsx",
+  wrap(async (req, res) => {
+    const from = String(req.query.from || "");
+    const to = String(req.query.to || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      throw new AppError("Select valid From and To dates for roster export");
+    }
+    if (from > to) throw new AppError("To date must follow From date");
+    const location = String(req.query.location || "").trim();
+    const filter = {
+      archived: false,
+      date: { $gte: new Date(from), $lte: new Date(to) },
+      ...(location ? { location } : {}),
+    };
+    const entries = await DriverRoster.find(filter)
+      .sort({ roleType: 1, sortOrder: 1, vehicleNumber: 1, personName: 1, date: 1 })
+      .limit(5000)
+      .lean();
+    const company = await getCompanyProfile();
+    send(
+      res,
+      driverRosterWorkbook(entries, { from, to, location, company }),
+      `driver-roster-${from}-to-${to}`,
+      "xlsx",
     );
   }),
 );

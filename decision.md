@@ -129,3 +129,42 @@ These describe the existing implementation, not newly approved changes or a comp
 - Quiz answers: reasons for choosing a library or approach belong in decision.md; the agent must wait for quiz answers and explicit acceptance.
 - User explicitly accepted the documentation changes with "yes" after the quiz.
 - This acceptance does not approve other pending code changes or authorize a commit, push or deployment.
+
+## D006 - Vehicle Maintenance, Driver Roster, Undo/Restore, Auto Invoice Due Date, Manual Invoices, and Branded Vehicle Shift Removal
+
+- ID/date: D006 - 29 November 2026.
+- Status: accepted (quiz answered by user on 29 November 2026, with follow-up Archive page and delete-guard adjustment).
+- Problem:
+  1. Fleet staff needed a vehicle maintenance log recording work done, date, workshop/location, optional invoice reference, and optional amount, with per-vehicle totals and Excel exports both with and without amounts (per vehicle and across all vehicles).
+  2. Users needed delete and undo/restore capability across vehicles, rates, masters, roster entries, and imported GST rows while preserving existing guards on active/unfinished trips and issued invoices. Test data cleanup keeping only Admin login accounts was also requested.
+  3. Operations needed a Driver & Supervisor Roster page modeled on the monthly roster workbook (`DRIVER` and `SUPERVISOR` sheets) with date-range Excel export.
+  4. Invoice due dates needed to auto-calculate from `invoiceDate` using a configurable due period in Settings (default 45 days) without manual entry.
+  5. Billing needed a `Manual` invoice type for spare parts or miscellaneous charges without requiring trips or branded logs.
+  6. Branded vehicles do not have a fixed shift at the vehicle level; shifts are chosen per shift log (or overridden on the invoice).
+- Decision and reasons:
+  1. Added `VehicleMaintenance` in `server/models/index.js` registered under `masters.maintenance` and dedicated exports in `server/services/maintenanceRosterExportService.js` using existing `xlsx-js-style` (no new dependencies). Built `client/src/pages/Maintenance.jsx`.
+  2. Added `POST /api/masters/:entity/:id/restore`, `GET /api/masters/:entity?archived=true`, `GET /api/archive`, and GST archive/restore endpoints, plus a central Archive page (`client/src/pages/Archive.jsx`) alongside inline `Delete`, `Undo delete`, and `Show deleted` / `Restore` views in `Masters.jsx`, `Maintenance.jsx`, `DriverRoster.jsx`, and `Gst.jsx`. Updated `masters.js` delete validation so vehicles, drivers, customers, and routes are only blocked from deletion when an active (non-cancelled) invoice has been generated for them (keeping invoice cancellation/claim guards unchanged).
+  3. Added `clearAllTestData()` in `server/services/testDataCleanupService.js`, CLI script `server/scripts/clearTestData.js --confirm`, and an Admin-only password-verified endpoint `POST /api/settings/clear-test-data` in `Settings.jsx` (needed because MongoDB Atlas IP access may not be available from developer environments).
+  4. Added `DriverRoster` model, `server/routes/roster.js`, `driverRosterWorkbook()` in `maintenanceRosterExportService.js`, and `client/src/pages/DriverRoster.jsx`.
+  5. Added `invoiceDueDays` (default 45) to `CompanyProfile`, `companyProfileSchema`, and `Settings.jsx`; shared `addDaysIso()` in `shared/invoiceDueDate.js`; computed `dueDate` server-side in `server/routes/invoices.js` and read-only in `BillingInvoiceForm.jsx`.
+  6. Added `billingType: "Manual"` with `manualItems` in `invoiceSchema`, `invoices.js`, and `BillingInvoiceForm.jsx`.
+  7. Removed `shiftHours` from vehicle fields in `client/src/features/masterConfig.js`, removed the `!vehicle.shiftHours` gate in `server/services/brandedBillingService.js`, and marked `shiftHours` required on `brandedLogs` in `Masters.jsx`.
+- Alternatives and tradeoffs:
+  - Storing `DriverRoster` as per-day entries (`roleType`, `location`, `personName`, `date`, `shift`) instead of monthly blobs enables arbitrary date-range exports across month boundaries at the cost of more documents.
+  - Keeping invoice `dueDate` optional in `invoiceSchema` while computing it authoritatively on the server preserves compatibility with existing integration test payloads while enforcing the configured due period.
+  - Remote MongoDB Atlas data could not be cleared directly from this environment because the current IP is not whitelisted; provided both CLI and Admin Settings cleanup tools.
+- Affected files:
+  - `shared/invoiceDueDate.js`
+  - `server/config/env.js`, `server/models/index.js`, `server/validators/index.js`, `server/app.js`
+  - `server/services/companyProfileService.js`, `server/services/brandedBillingService.js`, `server/services/maintenanceRosterExportService.js`, `server/services/testDataCleanupService.js`
+  - `server/routes/masters.js`, `server/routes/roster.js`, `server/routes/exports.js`, `server/routes/invoices.js`, `server/routes/gst.js`
+  - `server/scripts/clearTestData.js`
+  - `server/tests/newFeatures.test.js`, `server/tests/api.integration.js`
+  - `client/src/layouts/Shell.jsx`, `client/src/main.jsx`, `client/src/features/masterConfig.js`, `client/src/features/BillingInvoiceForm.jsx`
+  - `client/src/pages/Maintenance.jsx`, `client/src/pages/DriverRoster.jsx`, `client/src/pages/Masters.jsx`, `client/src/pages/Vehicles.jsx`, `client/src/pages/Invoices.jsx`, `client/src/pages/Settings.jsx`, `client/src/pages/Gst.jsx`
+  - `flow.md`, `decision.md`
+- Verification:
+  - `npm test`: 86/86 unit tests passed.
+  - `npm run test:integration`: 10/10 integration tests (31 total including subtests) passed against `MongoMemoryReplSet`.
+  - `npm run build`: client Vite production build succeeded (`0` errors).
+  - Remaining limitation: remote MongoDB Atlas database could not be reached from this environment because the current IP is not whitelisted on Atlas; live test data cleanup must be run by the user via Settings (`Clear test data`) or `node server/scripts/clearTestData.js --confirm`.

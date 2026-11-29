@@ -15,6 +15,9 @@ import {
   LogOut,
   Shield,
   BookOpen,
+  Wrench,
+  CalendarDays,
+  Archive,
 } from "lucide-react";
 const items = [
   ["/", "Home", Home],
@@ -24,6 +27,8 @@ const items = [
   ["/more", "More", Menu],
 ];
 export const moreItems = [
+  ["/maintenance", "Vehicle maintenance", Wrench],
+  ["/driver-roster", "Driver roster", CalendarDays],
   ["/brandedLogs", "Branded shift logs", Route],
   ["/weeklyOffs", "Weekly offs", BookOpen],
   ["/drivers", "Drivers", Users],
@@ -35,6 +40,7 @@ export const moreItems = [
   ["/payments", "Payments", Wallet],
   ["/gst", "GST records", FileSpreadsheet],
   ["/reports", "Reports & exports", FileSpreadsheet],
+  ["/archive", "Archive / deleted", Archive],
   ["/settings", "Settings", Settings],
   ["/users", "User management", Shield],
 ];

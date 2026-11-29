@@ -377,13 +377,50 @@ export const CompanyProfile = mongoose.model(
       disputeClause: String,
       interestClause: String,
       paymentClause: String,
+      invoiceDueDays: { type: Number, default: 45 },
       updatedBy: ref("User"),
     },
     { timestamps: true },
   ),
 );
 
-export const GstRecord=make("GstRecord",{billKey:{type:String,required:true,unique:true},billNumber:String,customerName:String,customerGstin:String,billDate:Date,location:String,serviceDescription:String,taxableValue:Number,toll:Number,totalAmount:Number,igstAmount:Number,cgstAmount:Number,sgstAmount:Number,roundOff:Number,totalBillAmount:Number,receiveDate:Date,paymentDetails:String,receivedAmount:Number,differenceTds:Number,createdBy:ref("User")},s=>s.index({billDate:1}));
+export const GstRecord=make("GstRecord",{archived:{type:Boolean,default:false},billKey:{type:String,required:true,unique:true},billNumber:String,customerName:String,customerGstin:String,billDate:Date,location:String,serviceDescription:String,taxableValue:Number,toll:Number,totalAmount:Number,igstAmount:Number,cgstAmount:Number,sgstAmount:Number,roundOff:Number,totalBillAmount:Number,receiveDate:Date,paymentDetails:String,receivedAmount:Number,differenceTds:Number,createdBy:ref("User"),updatedBy:ref("User")},s=>s.index({billDate:1}));
 
 export const ReminderSettings=make("ReminderSettings",{_id:{type:String,default:"expiry"},enabled:{type:Boolean,default:false},recipients:[String],updatedBy:ref("User")});
 export const ReminderDelivery=make("ReminderDelivery",{_id:String,day:String,vehicleId:ref("Vehicle"),kind:String,expiryDate:String,recipient:String,state:{type:String,default:"Pending"},lockUntil:Date,retryAt:Date,attempts:{type:Number,default:0},providerId:String,sentAt:Date,lastError:String},s=>s.index({day:1,state:1}));
+
+export const VehicleMaintenance = make(
+  "VehicleMaintenance",
+  {
+    ...common,
+    maintenanceId: { type: String, unique: true },
+    vehicleId: ref("Vehicle"),
+    workDone: { type: String, required: true },
+    date: { type: Date, required: true },
+    location: { type: String, default: "" },
+    invoiceNumber: { type: String, default: "" },
+    amount: { type: Number, default: null },
+    notes: { type: String, default: "" },
+  },
+  (s) => s.index({ vehicleId: 1, date: -1, archived: 1 }),
+);
+masters.maintenance = VehicleMaintenance;
+
+export const DriverRoster = make(
+  "DriverRoster",
+  {
+    ...common,
+    rosterId: { type: String, unique: true },
+    roleType: { type: String, enum: ["DRIVER", "SUPERVISOR"], default: "DRIVER" },
+    location: { type: String, default: "BOM GTW" },
+    vehicleId: ref("Vehicle"),
+    vehicleNumber: { type: String, default: "" },
+    driverId: ref("Driver"),
+    personName: { type: String, required: true },
+    contactNo: { type: String, default: "" },
+    sortOrder: { type: Number, default: 0 },
+    date: { type: Date, required: true },
+    shift: { type: String, required: true },
+  },
+  (s) => s.index({ date: 1, roleType: 1, archived: 1 }),
+);

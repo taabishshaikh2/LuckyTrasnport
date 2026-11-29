@@ -12,7 +12,7 @@ export async function prepareBrandedVariable(input,session) {
  const from=new Date(input.periodFrom),to=new Date(input.periodTo),lines=[],vehicles=[],keys=[];
  for(const vehicleId of input.vehicleIds){
   const vehicle=await Vehicle.findOne({_id:vehicleId,branded:true,archived:false}).session(session||null).lean();
-  if(!vehicle || !vehicle.shiftHours)throw new AppError("Assign a shift to the branded vehicle before billing");
+  if(!vehicle)throw new AppError("Vehicle unavailable");
   const logs=await BrandedLog.find({vehicleId,customerId:input.customerId,archived:false,date:{$gte:from,$lte:to}}).session(session||null).sort({date:1,openingTime:1}).lean();
   if(!logs.length)throw new AppError("Add branded shift logs for "+vehicle.vehicleNumber+" in this period");
   const offs=await WeeklyOff.find({vehicleId,customerId:input.customerId,archived:false,date:{$gte:from,$lte:to}}).session(session||null).lean();

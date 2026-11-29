@@ -1,4 +1,7 @@
 import Gst from "./pages/Gst";
+import Maintenance from "./pages/Maintenance";
+import DriverRoster from "./pages/DriverRoster";
+import Archive from "./pages/Archive";
 import PasswordRecovery from "./features/PasswordRecovery";
 import WeeklyOffs from "./pages/WeeklyOffs";
 import React, { useEffect, useState } from "react";
@@ -144,6 +147,9 @@ function App() {
               />
             ))}
             <Route path="gst" element={<Gst/>}/>
+            <Route path="maintenance" element={<Maintenance/>}/>
+            <Route path="driver-roster" element={<DriverRoster/>}/>
+            <Route path="archive" element={<Archive/>}/>
             <Route path="weeklyOffs" element={<WeeklyOffs/>}/>
             <Route path="rates" element={<RateChart user={user}/>} />
             <Route path="invoices" element={<InvoiceList />} />

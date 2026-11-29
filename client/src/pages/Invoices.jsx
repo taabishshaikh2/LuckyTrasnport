@@ -222,21 +222,23 @@ export function InvoiceDetail() {
             <button className="quiet" onClick={() => file("docx")}>
               DOCX
             </button>
-            <button
-              className="quiet"
-              onClick={async () => {
-                try {
-                  await download(
-                    "/exports/trips.xlsx?invoiceId=" + id,
-                    "invoice-trip-sheet.xlsx",
-                  );
-                } catch (e) {
-                  setError(message(e));
-                }
-              }}
-            >
-              Supporting Excel
-            </button>
+            {i.billingType !== "Manual" && (
+              <button
+                className="quiet"
+                onClick={async () => {
+                  try {
+                    await download(
+                      "/exports/trips.xlsx?invoiceId=" + id,
+                      "invoice-trip-sheet.xlsx",
+                    );
+                  } catch (e) {
+                    setError(message(e));
+                  }
+                }}
+              >
+                Supporting Excel
+              </button>
+            )}
             {i.outstanding > 0 && i.status !== "Cancelled" && (
               <button onClick={() => setPay(!pay)}>Record payment</button>
             )}
