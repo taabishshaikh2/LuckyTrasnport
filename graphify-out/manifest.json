@@ -1,0 +1,830 @@
+{
+  "client/package.json": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.2043407,
+    "ast_hash": "f8af33fddbca20bda451cf669a6c69b9",
+    "semantic_hash": "f8af33fddbca20bda451cf669a6c69b9"
+  },
+  "client/src/api/client.js": {
+    "mtime": 1791383299.7574396,
+    "seen": 1793975988.204348,
+    "ast_hash": "97fa6c59e5fb9aab811c2ce7507cc9b3",
+    "semantic_hash": "97fa6c59e5fb9aab811c2ce7507cc9b3"
+  },
+  "client/src/components/UI.jsx": {
+    "mtime": 1793810408.9078126,
+    "seen": 1793975988.2043514,
+    "ast_hash": "ee82779d2308adb11cf50304cc5d9580",
+    "semantic_hash": "ee82779d2308adb11cf50304cc5d9580"
+  },
+  "client/src/features/AdhocCharges.jsx": {
+    "mtime": 1791635191.0874262,
+    "seen": 1793975988.2043538,
+    "ast_hash": "c2551a4d6ce307a7f20f406e732ae1e0",
+    "semantic_hash": "c2551a4d6ce307a7f20f406e732ae1e0"
+  },
+  "client/src/features/AdhocTripForm.jsx": {
+    "mtime": 1793810384.7047062,
+    "seen": 1793975988.204356,
+    "ast_hash": "21efc2733828a4d429c796a6a2b8d876",
+    "semantic_hash": "21efc2733828a4d429c796a6a2b8d876"
+  },
+  "client/src/features/AdhocTripTable.jsx": {
+    "mtime": 1793810422.1968474,
+    "seen": 1793975988.2043579,
+    "ast_hash": "095f7d48d964019ddc8dfcf5156d098c",
+    "semantic_hash": "095f7d48d964019ddc8dfcf5156d098c"
+  },
+  "client/src/features/BillingInvoiceForm.jsx": {
+    "mtime": 1795936357.6688561,
+    "seen": 1796485009.5972738,
+    "ast_hash": "f1f355dcda0660707f15dacaa845a293",
+    "semantic_hash": ""
+  },
+  "client/src/features/BrandedImport.jsx": {
+    "mtime": 1791570738.3721888,
+    "seen": 1793975988.2043612,
+    "ast_hash": "7d6b6c4f61a93eead64f3cde21f10b79",
+    "semantic_hash": "7d6b6c4f61a93eead64f3cde21f10b79"
+  },
+  "client/src/features/ExpiryAlerts.jsx": {
+    "mtime": 1796484122.9563587,
+    "seen": 1796485009.597278,
+    "ast_hash": "267af92529a81389936f95c70b9de430",
+    "semantic_hash": ""
+  },
+  "client/src/features/LocationCards.jsx": {
+    "mtime": 1791820006.742344,
+    "seen": 1793975988.2043645,
+    "ast_hash": "ea645b45998ee60a5cc1c3f1346513f2",
+    "semantic_hash": "ea645b45998ee60a5cc1c3f1346513f2"
+  },
+  "client/src/features/MultiDayFields.jsx": {
+    "mtime": 1791732439.0212035,
+    "seen": 1793975988.2043664,
+    "ast_hash": "1ce0ace553b843414c8d658e1d159f13",
+    "semantic_hash": "1ce0ace553b843414c8d658e1d159f13"
+  },
+  "client/src/features/PasswordRecovery.jsx": {
+    "mtime": 1791740181.7692356,
+    "seen": 1793975988.204368,
+    "ast_hash": "53fbb86fb511fdd22026e42f5886f268",
+    "semantic_hash": "53fbb86fb511fdd22026e42f5886f268"
+  },
+  "client/src/features/ReminderSettings.jsx": {
+    "mtime": 1796484562.4666567,
+    "seen": 1796485009.597286,
+    "ast_hash": "a25c8464d1e001344c8d13ac6f3a481e",
+    "semantic_hash": ""
+  },
+  "client/src/features/SheetFields.jsx": {
+    "mtime": 1791815485.129349,
+    "seen": 1793975988.2043715,
+    "ast_hash": "f5454a92eb0036fd2bcb7f7a2a32daed",
+    "semantic_hash": "f5454a92eb0036fd2bcb7f7a2a32daed"
+  },
+  "client/src/features/ShiftSettings.jsx": {
+    "mtime": 1791901965.1664827,
+    "seen": 1793975988.204373,
+    "ast_hash": "9948c8c65e72d4db56faa50aba536bd9",
+    "semantic_hash": "9948c8c65e72d4db56faa50aba536bd9"
+  },
+  "client/src/features/TripActions.jsx": {
+    "mtime": 1791655651.5850985,
+    "seen": 1793975988.2043748,
+    "ast_hash": "25c5dc525d7f6bcdf74d6f8abc0f40a5",
+    "semantic_hash": "25c5dc525d7f6bcdf74d6f8abc0f40a5"
+  },
+  "client/src/features/TripForm.jsx": {
+    "mtime": 1791655807.745798,
+    "seen": 1793975988.2043762,
+    "ast_hash": "4519887676ec5fa956faadebdc821582",
+    "semantic_hash": "4519887676ec5fa956faadebdc821582"
+  },
+  "client/src/features/TripRow.jsx": {
+    "mtime": 1791652214.2971513,
+    "seen": 1793975988.204378,
+    "ast_hash": "e95380442219a812f068a6b12dc38db8",
+    "semantic_hash": "e95380442219a812f068a6b12dc38db8"
+  },
+  "client/src/features/TripScroll.jsx": {
+    "mtime": 1791655153.5409951,
+    "seen": 1793975988.2043793,
+    "ast_hash": "dca05d9febcb1c6bcfacd5de22f2e82d",
+    "semantic_hash": "dca05d9febcb1c6bcfacd5de22f2e82d"
+  },
+  "client/src/features/TripTable.jsx": {
+    "mtime": 1791732176.6377976,
+    "seen": 1793975988.204381,
+    "ast_hash": "eeb9398709d0a09ef21bd6f706c1ddda",
+    "semantic_hash": "eeb9398709d0a09ef21bd6f706c1ddda"
+  },
+  "client/src/features/masterConfig.js": {
+    "mtime": 1795936245.732335,
+    "seen": 1796485009.5973005,
+    "ast_hash": "086c7a798964c9eb4df9089d7f8358fe",
+    "semantic_hash": ""
+  },
+  "client/src/hooks/useData.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.204384,
+    "ast_hash": "4bf3d282c4c3ea13fb942d6db478cfed",
+    "semantic_hash": "4bf3d282c4c3ea13fb942d6db478cfed"
+  },
+  "client/src/layouts/Shell.jsx": {
+    "mtime": 1795936871.988903,
+    "seen": 1796485009.597304,
+    "ast_hash": "5323e6942341712456ffb8ce5eace19b",
+    "semantic_hash": ""
+  },
+  "client/src/main.jsx": {
+    "mtime": 1795936875.4472935,
+    "seen": 1796485009.5973063,
+    "ast_hash": "f048085d838388763a2a49b79dc1ffca",
+    "semantic_hash": ""
+  },
+  "client/src/pages/Gst.jsx": {
+    "mtime": 1795936319.782751,
+    "seen": 1796485009.5973117,
+    "ast_hash": "6859ed656ae0cf078f442cf354628d62",
+    "semantic_hash": ""
+  },
+  "client/src/pages/Home.jsx": {
+    "mtime": 1791900751.5709546,
+    "seen": 1793975988.2043908,
+    "ast_hash": "ca742a2d626e16bb139155816118a18c",
+    "semantic_hash": "ca742a2d626e16bb139155816118a18c"
+  },
+  "client/src/pages/Import.jsx": {
+    "mtime": 1791820087.275336,
+    "seen": 1793975988.2043924,
+    "ast_hash": "f61d599e571f24f78af8e15d4c9c005b",
+    "semantic_hash": "f61d599e571f24f78af8e15d4c9c005b"
+  },
+  "client/src/pages/Invoices.jsx": {
+    "mtime": 1795936273.0251489,
+    "seen": 1796485009.5973172,
+    "ast_hash": "5f14851c5af0ab46462ad9aa1474994e",
+    "semantic_hash": ""
+  },
+  "client/src/pages/Masters.jsx": {
+    "mtime": 1796484122.9286027,
+    "seen": 1796485009.5973206,
+    "ast_hash": "59545f8d7ab234bec48b435aec62dcbe",
+    "semantic_hash": ""
+  },
+  "client/src/pages/RateChart.jsx": {
+    "mtime": 1791652822.867429,
+    "seen": 1793975988.204397,
+    "ast_hash": "1b13d2000f970e2afa79bdcd054cd905",
+    "semantic_hash": "1b13d2000f970e2afa79bdcd054cd905"
+  },
+  "client/src/pages/Reports.jsx": {
+    "mtime": 1791317761.908964,
+    "seen": 1793975988.2043986,
+    "ast_hash": "4d2bd435b7ccfa5c72cecf3ce8585b76",
+    "semantic_hash": "4d2bd435b7ccfa5c72cecf3ce8585b76"
+  },
+  "client/src/pages/Settings.jsx": {
+    "mtime": 1795936270.6993754,
+    "seen": 1796485009.597326,
+    "ast_hash": "e25a2f792dc7b98c8c915682badc6e2e",
+    "semantic_hash": ""
+  },
+  "client/src/pages/Trips.jsx": {
+    "mtime": 1791820041.5294807,
+    "seen": 1793975988.2044015,
+    "ast_hash": "9b57796c9983f50ae1c79c7002000f25",
+    "semantic_hash": "9b57796c9983f50ae1c79c7002000f25"
+  },
+  "client/src/pages/Vehicles.jsx": {
+    "mtime": 1795936407.8467407,
+    "seen": 1796485009.59733,
+    "ast_hash": "ad898a8c5cd47d16200840aee521bc51",
+    "semantic_hash": ""
+  },
+  "client/src/pages/WeeklyOffs.jsx": {
+    "mtime": 1791571830.8215182,
+    "seen": 1793975988.2044046,
+    "ast_hash": "caac4d6f26260a7b8a0b6e1f4e2039e1",
+    "semantic_hash": "caac4d6f26260a7b8a0b6e1f4e2039e1"
+  },
+  "client/vite.config.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.204406,
+    "ast_hash": "1f7eacc5784f837264819190a6b54d65",
+    "semantic_hash": "1f7eacc5784f837264819190a6b54d65"
+  },
+  "package.json": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.2044075,
+    "ast_hash": "5a1f9519fd17f29fb3685db605b2cfe9",
+    "semantic_hash": "5a1f9519fd17f29fb3685db605b2cfe9"
+  },
+  "render.yaml": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.2044091,
+    "ast_hash": "ac21cef6a446db740f98f2eaf8221077",
+    "semantic_hash": "ac21cef6a446db740f98f2eaf8221077"
+  },
+  "server/app.js": {
+    "mtime": 1795936866.7304587,
+    "seen": 1796485009.597339,
+    "ast_hash": "f0b6e150d50a33b21e0949248bc63818",
+    "semantic_hash": ""
+  },
+  "server/bootstrap.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.2044125,
+    "ast_hash": "b1e236db47d17c174b3673bc5409b9f9",
+    "semantic_hash": "b1e236db47d17c174b3673bc5409b9f9"
+  },
+  "server/config/env.js": {
+    "mtime": 1795935857.131117,
+    "seen": 1796485009.5973423,
+    "ast_hash": "41ece6cc8feed5f4bfca84b14473b466",
+    "semantic_hash": ""
+  },
+  "server/index.js": {
+    "mtime": 1791900665.1930058,
+    "seen": 1793975988.204415,
+    "ast_hash": "7bbbebdb77e584155684aecf2d9f347d",
+    "semantic_hash": "7bbbebdb77e584155684aecf2d9f347d"
+  },
+  "server/middleware/auth.js": {
+    "mtime": 1791740230.695686,
+    "seen": 1793975988.2044168,
+    "ast_hash": "8138aaccb3e5879291efa5e86a73729e",
+    "semantic_hash": "8138aaccb3e5879291efa5e86a73729e"
+  },
+  "server/middleware/security.js": {
+    "mtime": 1791740120.1214144,
+    "seen": 1793975988.204419,
+    "ast_hash": "3730b7139c836a0f4e28373cea5b52c3",
+    "semantic_hash": "3730b7139c836a0f4e28373cea5b52c3"
+  },
+  "server/models/index.js": {
+    "mtime": 1795935948.0621262,
+    "seen": 1796485009.5973496,
+    "ast_hash": "ce837f4f2c6019d7da02881f8e31bb64",
+    "semantic_hash": ""
+  },
+  "server/package.json": {
+    "mtime": 1791900665.1939788,
+    "seen": 1793975988.2044215,
+    "ast_hash": "9d323b99e9c0e3f3f566691fdb9f7439",
+    "semantic_hash": "9d323b99e9c0e3f3f566691fdb9f7439"
+  },
+  "server/routes/auth.js": {
+    "mtime": 1791740120.9818692,
+    "seen": 1793975988.2044232,
+    "ast_hash": "1e182d82457ef4e6a48b5bfbfd5615b3",
+    "semantic_hash": "1e182d82457ef4e6a48b5bfbfd5615b3"
+  },
+  "server/routes/exports.js": {
+    "mtime": 1795936106.0584154,
+    "seen": 1796485009.597355,
+    "ast_hash": "be1f34d21aab3a53921f03bb080200a7",
+    "semantic_hash": ""
+  },
+  "server/routes/gst.js": {
+    "mtime": 1795936169.9926636,
+    "seen": 1796485009.5973566,
+    "ast_hash": "ebd95fde822bb51b076c2bb12c12f4d9",
+    "semantic_hash": ""
+  },
+  "server/routes/imports.js": {
+    "mtime": 1791707444.7350569,
+    "seen": 1793975988.2044277,
+    "ast_hash": "331a22af1297e8914fc16499c48b0355",
+    "semantic_hash": "331a22af1297e8914fc16499c48b0355"
+  },
+  "server/routes/invoices.js": {
+    "mtime": 1795936147.1603017,
+    "seen": 1796485009.5973597,
+    "ast_hash": "f173e6f46af08f6dfb400f34fec91c36",
+    "semantic_hash": ""
+  },
+  "server/routes/masters.js": {
+    "mtime": 1795936863.8587494,
+    "seen": 1796485009.5973618,
+    "ast_hash": "a302ea7a2fdf4cd029053c4f6a8a704b",
+    "semantic_hash": ""
+  },
+  "server/routes/reminders.js": {
+    "mtime": 1791900827.9461854,
+    "seen": 1793975988.204432,
+    "ast_hash": "fb171eff4bbda2002e4523b560632d94",
+    "semantic_hash": "fb171eff4bbda2002e4523b560632d94"
+  },
+  "server/routes/trips.js": {
+    "mtime": 1791655651.582094,
+    "seen": 1793975988.2044334,
+    "ast_hash": "4fb8995af60d7ec39ffed298c82fe39f",
+    "semantic_hash": "4fb8995af60d7ec39ffed298c82fe39f"
+  },
+  "server/runExpiryReminders.js": {
+    "mtime": 1791900827.9664285,
+    "seen": 1793975988.2044349,
+    "ast_hash": "19c9562dedb25dbc5c0016727b2f6c01",
+    "semantic_hash": "19c9562dedb25dbc5c0016727b2f6c01"
+  },
+  "server/scripts/generateRomanGuidePdf.js": {
+    "mtime": 1793815011.074381,
+    "seen": 1793975988.2044365,
+    "ast_hash": "3a9d85d69b1f8e8551a8bd9fc9153a1b",
+    "semantic_hash": "3a9d85d69b1f8e8551a8bd9fc9153a1b"
+  },
+  "server/scripts/generateUserGuide.js": {
+    "mtime": 1793814519.6111977,
+    "seen": 1793975988.2044377,
+    "ast_hash": "5ec6dfb7c70707ef5efc239b07c81e7c",
+    "semantic_hash": "5ec6dfb7c70707ef5efc239b07c81e7c"
+  },
+  "server/scripts/loadAdhocRates.js": {
+    "mtime": 1793810501.8866296,
+    "seen": 1793975988.2044394,
+    "ast_hash": "b42c8cd02f82d0b374e4cd8716c79225",
+    "semantic_hash": "b42c8cd02f82d0b374e4cd8716c79225"
+  },
+  "server/seed.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.204441,
+    "ast_hash": "e79eeebc0a891821f2aef76e147111ed",
+    "semantic_hash": "e79eeebc0a891821f2aef76e147111ed"
+  },
+  "server/services/adhocRateService.js": {
+    "mtime": 1793810055.3035152,
+    "seen": 1793975988.2044427,
+    "ast_hash": "0e2a5943c999a7fd4c867a369eac6f60",
+    "semantic_hash": "0e2a5943c999a7fd4c867a369eac6f60"
+  },
+  "server/services/brandedBillingService.js": {
+    "mtime": 1795936165.510422,
+    "seen": 1796485009.5973825,
+    "ast_hash": "b1131d402f213f16353f61e75de46283",
+    "semantic_hash": ""
+  },
+  "server/services/brandedImportService.js": {
+    "mtime": 1791814199.952053,
+    "seen": 1793975988.2044454,
+    "ast_hash": "6ff6eea85f356e26c4e29a677419e43c",
+    "semantic_hash": "6ff6eea85f356e26c4e29a677419e43c"
+  },
+  "server/services/companyProfileService.js": {
+    "mtime": 1795935859.0271964,
+    "seen": 1796485009.5973861,
+    "ast_hash": "ca51ca20412a8f9e481092dba8634c93",
+    "semantic_hash": ""
+  },
+  "server/services/distanceRateService.js": {
+    "mtime": 1791474798.8120434,
+    "seen": 1793975988.2044485,
+    "ast_hash": "2dc4350e07cba18188b8f8fe9206b5c5",
+    "semantic_hash": "2dc4350e07cba18188b8f8fe9206b5c5"
+  },
+  "server/services/docxService.js": {
+    "mtime": 1791395129.741939,
+    "seen": 1793975988.2044501,
+    "ast_hash": "7631ef07679220ca9c03f439876cc8f3",
+    "semantic_hash": "7631ef07679220ca9c03f439876cc8f3"
+  },
+  "server/services/dutyTimeService.js": {
+    "mtime": 1791382670.826509,
+    "seen": 1793975988.2044513,
+    "ast_hash": "ac6fc1b464e259752cfca640494511c2",
+    "semantic_hash": "ac6fc1b464e259752cfca640494511c2"
+  },
+  "server/services/excelExportService.js": {
+    "mtime": 1791820087.3062882,
+    "seen": 1793975988.2044528,
+    "ast_hash": "9d860740cf5638ee5d4cccfa578d605a",
+    "semantic_hash": "9d860740cf5638ee5d4cccfa578d605a"
+  },
+  "server/services/excelImportService.js": {
+    "mtime": 1791707444.7508695,
+    "seen": 1793975988.2044544,
+    "ast_hash": "afce48cf1a66993a86cfc0848395ce2b",
+    "semantic_hash": "afce48cf1a66993a86cfc0848395ce2b"
+  },
+  "server/services/expiryReminderService.js": {
+    "mtime": 1796484562.4468782,
+    "seen": 1796485009.5973978,
+    "ast_hash": "f68fd4b79b0efb16ee3f30b337071f55",
+    "semantic_hash": ""
+  },
+  "server/services/fixedInvoiceService.js": {
+    "mtime": 1791814200.418039,
+    "seen": 1793975988.2044573,
+    "ast_hash": "42978cb6675fc6c1f0c5a7aba6e107b7",
+    "semantic_hash": "42978cb6675fc6c1f0c5a7aba6e107b7"
+  },
+  "server/services/fleetBillingService.js": {
+    "mtime": 1791569862.3924415,
+    "seen": 1793975988.2044585,
+    "ast_hash": "e0e3412dfa5bbea9e0bb570c3a589eb7",
+    "semantic_hash": "e0e3412dfa5bbea9e0bb570c3a589eb7"
+  },
+  "server/services/gstService.js": {
+    "mtime": 1791884071.6702218,
+    "seen": 1793975988.2044597,
+    "ast_hash": "d6258203371b768ad1763b1a1f520247",
+    "semantic_hash": "d6258203371b768ad1763b1a1f520247"
+  },
+  "server/services/invoiceCalculationService.js": {
+    "mtime": 1791394170.2559881,
+    "seen": 1793975988.2044613,
+    "ast_hash": "d01a8aef6bee71a7143fda2d721fea3f",
+    "semantic_hash": "d01a8aef6bee71a7143fda2d721fea3f"
+  },
+  "server/services/invoiceHeaderService.js": {
+    "mtime": 1791634584.3840268,
+    "seen": 1793975988.2044628,
+    "ast_hash": "4071413654584ae3ab67883735937d3b",
+    "semantic_hash": "4071413654584ae3ab67883735937d3b"
+  },
+  "server/services/invoicePresentationService.js": {
+    "mtime": 1791652823.1932847,
+    "seen": 1793975988.2044644,
+    "ast_hash": "ad4bc40d9636f16320980d8a5490caad",
+    "semantic_hash": "ad4bc40d9636f16320980d8a5490caad"
+  },
+  "server/services/paymentService.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.2044659,
+    "ast_hash": "f69a532c472da3223b30bdbb506fc842",
+    "semantic_hash": "f69a532c472da3223b30bdbb506fc842"
+  },
+  "server/services/pdfService.js": {
+    "mtime": 1791634584.4572408,
+    "seen": 1793975988.2044673,
+    "ast_hash": "5a89559914087ace7fd83d7b60eb8c31",
+    "semantic_hash": "5a89559914087ace7fd83d7b60eb8c31"
+  },
+  "server/services/printableBillingPdf.js": {
+    "mtime": 1791634584.4030478,
+    "seen": 1793975988.2044687,
+    "ast_hash": "c7dd1be0ca1d84a3dc2d7c376133c8a2",
+    "semantic_hash": "c7dd1be0ca1d84a3dc2d7c376133c8a2"
+  },
+  "server/services/sequenceService.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.2044702,
+    "ast_hash": "a5209be8517c4bbc374ca44d1929c3f7",
+    "semantic_hash": "a5209be8517c4bbc374ca44d1929c3f7"
+  },
+  "server/services/shiftSettingsService.js": {
+    "mtime": 1791478242.9099622,
+    "seen": 1793975988.2044718,
+    "ast_hash": "72222ae49e01d92b786f3705db199ddb",
+    "semantic_hash": "72222ae49e01d92b786f3705db199ddb"
+  },
+  "server/services/simpleFleetBillingService.js": {
+    "mtime": 1791474556.5120418,
+    "seen": 1793975988.2044733,
+    "ast_hash": "7fbef1e67429cdbed57b1f1a06ad0fad",
+    "semantic_hash": "7fbef1e67429cdbed57b1f1a06ad0fad"
+  },
+  "server/services/transactionService.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.204475,
+    "ast_hash": "4c122dcc2fd13278ab3e1aa073179eef",
+    "semantic_hash": "4c122dcc2fd13278ab3e1aa073179eef"
+  },
+  "server/services/tripCalculationService.js": {
+    "mtime": 1793810475.8124287,
+    "seen": 1793975988.2044764,
+    "ast_hash": "da8e7141f0c5ae628f10a64f8f61c60c",
+    "semantic_hash": "da8e7141f0c5ae628f10a64f8f61c60c"
+  },
+  "server/services/tripService.js": {
+    "mtime": 1791820414.5224996,
+    "seen": 1793975988.204478,
+    "ast_hash": "ebb0cf34ab4937d47e7690afb84aa0a8",
+    "semantic_hash": "ebb0cf34ab4937d47e7690afb84aa0a8"
+  },
+  "server/tests/adhocRates.test.js": {
+    "mtime": 1793810582.463543,
+    "seen": 1793975988.2044795,
+    "ast_hash": "a27560043ccd076a39b31688b44c4362",
+    "semantic_hash": "a27560043ccd076a39b31688b44c4362"
+  },
+  "server/tests/api.integration.js": {
+    "mtime": 1796484579.9143176,
+    "seen": 1796485009.5974326,
+    "ast_hash": "7b77f0f43fe1be7a3c08f79e1ae359ca",
+    "semantic_hash": ""
+  },
+  "server/tests/billing.test.js": {
+    "mtime": 1791631191.4175048,
+    "seen": 1793975988.2044833,
+    "ast_hash": "cc07c80bf1387d9500b8fed00d4ebc2d",
+    "semantic_hash": "cc07c80bf1387d9500b8fed00d4ebc2d"
+  },
+  "server/tests/brandedOffAdc.test.js": {
+    "mtime": 1791814200.4898734,
+    "seen": 1793975988.204485,
+    "ast_hash": "06492db6758757002c9da1ee84cc429e",
+    "semantic_hash": "06492db6758757002c9da1ee84cc429e"
+  },
+  "server/tests/brandedShift.test.js": {
+    "mtime": 1791814255.5225968,
+    "seen": 1793975988.2044861,
+    "ast_hash": "fafe386053a665a330d9a9216740db46",
+    "semantic_hash": "fafe386053a665a330d9a9216740db46"
+  },
+  "server/tests/bulk.test.js": {
+    "mtime": 1791382848.4682033,
+    "seen": 1793975988.2044876,
+    "ast_hash": "98cc3994ea865b36e1c5a77a200d9b18",
+    "semantic_hash": "98cc3994ea865b36e1c5a77a200d9b18"
+  },
+  "server/tests/business.test.js": {
+    "mtime": 1791296260.0,
+    "seen": 1793975988.2044892,
+    "ast_hash": "80bfbf92a324edf4b6a971be6067b857",
+    "semantic_hash": "80bfbf92a324edf4b6a971be6067b857"
+  },
+  "server/tests/distanceRates.test.js": {
+    "mtime": 1791474655.7095706,
+    "seen": 1793975988.2044907,
+    "ast_hash": "1f488f58db43cd890f729551be7c1394",
+    "semantic_hash": "1f488f58db43cd890f729551be7c1394"
+  },
+  "server/tests/expiryReminders.test.js": {
+    "mtime": 1796484579.8923259,
+    "seen": 1796485009.5974455,
+    "ast_hash": "254b159f0b72d314de53016c97f210bb",
+    "semantic_hash": ""
+  },
+  "server/tests/gst.test.js": {
+    "mtime": 1791884104.0471928,
+    "seen": 1793975988.2044935,
+    "ast_hash": "3a6ed58f67880f5bc6a26d60dd4eb9bd",
+    "semantic_hash": "3a6ed58f67880f5bc6a26d60dd4eb9bd"
+  },
+  "server/tests/invoicePresentation.test.js": {
+    "mtime": 1791634678.3075118,
+    "seen": 1793975988.2044952,
+    "ast_hash": "21f1b1921d277d241270568725525924",
+    "semantic_hash": "21f1b1921d277d241270568725525924"
+  },
+  "server/tests/security.test.js": {
+    "mtime": 1791740230.5965319,
+    "seen": 1793975988.2044964,
+    "ast_hash": "1143d0e04fe7dcc42731a612f1f53a6b",
+    "semantic_hash": "1143d0e04fe7dcc42731a612f1f53a6b"
+  },
+  "server/tests/vehicleDocuments.test.js": {
+    "mtime": 1793810597.3342402,
+    "seen": 1793975988.2044983,
+    "ast_hash": "9eca3c0544d281270a5c6159d998dcfe",
+    "semantic_hash": "9eca3c0544d281270a5c6159d998dcfe"
+  },
+  "server/utils/errors.js": {
+    "mtime": 1791740182.4803438,
+    "seen": 1793975988.2044997,
+    "ast_hash": "bf1bbe6956faa7c35cc5389253deba76",
+    "semantic_hash": "bf1bbe6956faa7c35cc5389253deba76"
+  },
+  "server/validators/index.js": {
+    "mtime": 1795936021.5792308,
+    "seen": 1796485009.5974581,
+    "ast_hash": "92f6512d74f87092f866b2b8060b445d",
+    "semantic_hash": ""
+  },
+  "shared/adhoc.js": {
+    "mtime": 1793810446.76561,
+    "seen": 1793975988.2045026,
+    "ast_hash": "d16dbffd4de82b824b73b8d4f1af9f3e",
+    "semantic_hash": "d16dbffd4de82b824b73b8d4f1af9f3e"
+  },
+  "shared/brandedLogs.js": {
+    "mtime": 1791814199.9883256,
+    "seen": 1793975988.204504,
+    "ast_hash": "97251d29fd219f729ba8e4b91ebcbf61",
+    "semantic_hash": "97251d29fd219f729ba8e4b91ebcbf61"
+  },
+  "shared/gst.js": {
+    "mtime": 1791884071.6126711,
+    "seen": 1793975988.2045057,
+    "ast_hash": "f2b689d7939f37c0178abc4f0bb58f6a",
+    "semantic_hash": "f2b689d7939f37c0178abc4f0bb58f6a"
+  },
+  "shared/routeSites.js": {
+    "mtime": 1791826514.6759875,
+    "seen": 1793975988.2045069,
+    "ast_hash": "63d89385fbff354ead16f43436e3625f",
+    "semantic_hash": "63d89385fbff354ead16f43436e3625f"
+  },
+  "shared/sites.js": {
+    "mtime": 1791815485.0026562,
+    "seen": 1793975988.2045083,
+    "ast_hash": "2045c2ba9f0d591626c4c54fa01bdd98",
+    "semantic_hash": "2045c2ba9f0d591626c4c54fa01bdd98"
+  },
+  "shared/vehicleExpiry.js": {
+    "mtime": 1796484562.4224725,
+    "seen": 1796485009.597471,
+    "ast_hash": "9aeeafd82b0684b9bf824da87a10d93c",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1792162459.0541608,
+    "seen": 1793975988.2045112,
+    "ast_hash": "065d448c9075d5a4fbf4acedd8e87ae2",
+    "semantic_hash": "065d448c9075d5a4fbf4acedd8e87ae2"
+  },
+  "README.md": {
+    "mtime": 1791382793.2391436,
+    "seen": 1793975988.2045128,
+    "ast_hash": "ee519c822d30eb799d62f6f00b861f71",
+    "semantic_hash": "ee519c822d30eb799d62f6f00b861f71"
+  },
+  "decision.md": {
+    "mtime": 1796484724.8172445,
+    "seen": 1796485009.597478,
+    "ast_hash": "444f03279ea953eee838bc20af9e208f",
+    "semantic_hash": ""
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1791317799.5688994,
+    "seen": 1793975988.204516,
+    "ast_hash": "a5b20a529333c5a302403e67c7afd556",
+    "semantic_hash": "a5b20a529333c5a302403e67c7afd556"
+  },
+  "docs/BULK-TRIPS-PLAN.md": {
+    "mtime": 1791382584.7803159,
+    "seen": 1793975988.2045174,
+    "ast_hash": "cf05bfe615c62f010ab29d1b3a298d99",
+    "semantic_hash": "cf05bfe615c62f010ab29d1b3a298d99"
+  },
+  "docs/SITE-BILLING.md": {
+    "mtime": 1791431738.8855226,
+    "seen": 1793975988.2045188,
+    "ast_hash": "1fb11847cf921c76c922b7047cfc9358",
+    "semantic_hash": "1fb11847cf921c76c922b7047cfc9358"
+  },
+  "docs/USER_GUIDE.md": {
+    "mtime": 1793814526.8164375,
+    "seen": 1793975988.2045202,
+    "ast_hash": "5b1669ea7a4efe2c91a410d6509d54c4",
+    "semantic_hash": "5b1669ea7a4efe2c91a410d6509d54c4"
+  },
+  "docs/USER_GUIDE_ROMAN_ENGLISH.md": {
+    "mtime": 1793815088.3581667,
+    "seen": 1793975988.2045214,
+    "ast_hash": "53f4423db38363a65c298af71219fb95",
+    "semantic_hash": "53f4423db38363a65c298af71219fb95"
+  },
+  "docs/VERIFICATION.md": {
+    "mtime": 1791382793.2391436,
+    "seen": 1793975988.204523,
+    "ast_hash": "0d77a3e29c27e85d223810d636b7f3e9",
+    "semantic_hash": "0d77a3e29c27e85d223810d636b7f3e9"
+  },
+  "docs/expiry-reminders.md": {
+    "mtime": 1796484562.4886177,
+    "seen": 1796485009.59749,
+    "ast_hash": "a551f3d8f3e9034a8dcfee5464f71546",
+    "semantic_hash": ""
+  },
+  "docs/security.md": {
+    "mtime": 1791740390.9831085,
+    "seen": 1793975988.2045262,
+    "ast_hash": "90c2f41478789587d313dced74479330",
+    "semantic_hash": "90c2f41478789587d313dced74479330"
+  },
+  "flow.md": {
+    "mtime": 1796484579.9479141,
+    "seen": 1796485009.5974941,
+    "ast_hash": "c8086e2b22e62c3b2ba53468aa91239f",
+    "semantic_hash": ""
+  },
+  "docs/images/invoice_create.jpg": {
+    "mtime": 1793809302.8547356,
+    "seen": 1793975988.204529,
+    "ast_hash": "6f4ac9c80f2502ee2bba27751da4b933",
+    "semantic_hash": "6f4ac9c80f2502ee2bba27751da4b933"
+  },
+  "docs/images/rate_chart_km.png": {
+    "mtime": 1793809302.829458,
+    "seen": 1793975988.2045307,
+    "ast_hash": "7459a8c42efa3f35a666d4bf6ee04b09",
+    "semantic_hash": "7459a8c42efa3f35a666d4bf6ee04b09"
+  },
+  "docs/images/trip_add.png": {
+    "mtime": 1793809302.830618,
+    "seen": 1793975988.2045321,
+    "ast_hash": "ac8796c263e79b29fc1040865d0e98d0",
+    "semantic_hash": "ac8796c263e79b29fc1040865d0e98d0"
+  },
+  "docs/images/vehicle_add.png": {
+    "mtime": 1793809892.2475617,
+    "seen": 1793975988.204534,
+    "ast_hash": "fa006a6898a91a7d98a58a5f197a0693",
+    "semantic_hash": "fa006a6898a91a7d98a58a5f197a0693"
+  },
+  "client/src/pages/Archive.jsx": {
+    "mtime": 1795936868.9317088,
+    "seen": 1796485009.5973082,
+    "ast_hash": "d6e133018b2a5d5229ce66962f0f2b07",
+    "semantic_hash": ""
+  },
+  "client/src/pages/DriverRoster.jsx": {
+    "mtime": 1795936224.5534887,
+    "seen": 1796485009.5973103,
+    "ast_hash": "2fe666aa8e65186a57f307f485a99f98",
+    "semantic_hash": ""
+  },
+  "client/src/pages/Maintenance.jsx": {
+    "mtime": 1795936223.2962048,
+    "seen": 1796485009.5973186,
+    "ast_hash": "23dd37e8f154f656fea9977d2d3470e4",
+    "semantic_hash": ""
+  },
+  "server/routes/roster.js": {
+    "mtime": 1795936076.290913,
+    "seen": 1796485009.5973656,
+    "ast_hash": "8c6e9d68b72983b01536d15f2d825b69",
+    "semantic_hash": ""
+  },
+  "server/scripts/clearTestData.js": {
+    "mtime": 1795936176.9690824,
+    "seen": 1796485009.597371,
+    "ast_hash": "571846cae0354903648f041aa69e75b3",
+    "semantic_hash": ""
+  },
+  "server/services/maintenanceRosterExportService.js": {
+    "mtime": 1795936078.4607735,
+    "seen": 1796485009.59741,
+    "ast_hash": "d1e9e3e370cf34d14762a165d0757bf2",
+    "semantic_hash": ""
+  },
+  "server/services/testDataCleanupService.js": {
+    "mtime": 1795936103.1785128,
+    "seen": 1796485009.5974233,
+    "ast_hash": "37b285ac04d9c4f43de77e51a4e3f11b",
+    "semantic_hash": ""
+  },
+  "server/tests/newFeatures.test.js": {
+    "mtime": 1795936437.7669623,
+    "seen": 1796485009.597451,
+    "ast_hash": "a630c4a1349761af54cf2abbbb7d2042",
+    "semantic_hash": ""
+  },
+  "shared/invoiceDueDate.js": {
+    "mtime": 1795935855.573811,
+    "seen": 1796485009.5974655,
+    "ast_hash": "8837a780e3ada02e973816fbd426f1ad",
+    "semantic_hash": ""
+  },
+  "client/index.html": {
+    "mtime": 1791296260.0,
+    "seen": 1796485009.597476,
+    "ast_hash": "a5e999d4a7a116b7872124665541aff5",
+    "semantic_hash": ""
+  },
+  "docs/Lucky_Transport_User_Guide.pdf": {
+    "mtime": 1793814527.0614028,
+    "seen": 1796485009.5974958,
+    "ast_hash": "66fbecce89700e5f38902c454ce8be02",
+    "semantic_hash": ""
+  },
+  "docs/Lucky_Transport_User_Guide_Roman_English.pdf": {
+    "mtime": 1793815088.8129215,
+    "seen": 1796485009.5974972,
+    "ast_hash": "07b8c8eeff102654bab69a6a3f8b5f51",
+    "semantic_hash": ""
+  },
+  "docs/images/rate_chart_city.png": {
+    "mtime": 1793809892.2486594,
+    "seen": 1796485009.597501,
+    "ast_hash": "b35c2c2cd5639e6a11e65db388049c3e",
+    "semantic_hash": ""
+  },
+  "docs/images/rate_chart_monthly.png": {
+    "mtime": 1793809302.8859856,
+    "seen": 1796485009.5975046,
+    "ast_hash": "6eb0bd8347192b8b5ef49cc3cfd4a71d",
+    "semantic_hash": ""
+  },
+  "docs/images/trip_detail.png": {
+    "mtime": 1793809302.8316982,
+    "seen": 1796485009.597508,
+    "ast_hash": "dd4ef7614bde8183d7913f7859c200c9",
+    "semantic_hash": ""
+  },
+  "docs/images/vehicle_detail.jpg": {
+    "mtime": 1793809302.8849049,
+    "seen": 1796485009.5975115,
+    "ast_hash": "3f32976ecb4b72e2a292047ec4d9828f",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1791469942.8184159,
+    "seen": 1796485009.597513,
+    "ast_hash": "13e463ed3a8fd006bf8dabd0fae90479",
+    "semantic_hash": ""
+  }
+}

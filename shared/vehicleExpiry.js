@@ -34,7 +34,7 @@ export function expiryAlerts(vehicles, now = new Date()) {
         label,
         expiryDate: expiry,
         daysRemaining: days,
-        emailDue: days >= 1 && days <= 7,
+        emailDue: days <= 7,
       });
     }
   }

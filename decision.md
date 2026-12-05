@@ -168,3 +168,38 @@ These describe the existing implementation, not newly approved changes or a comp
   - `npm run test:integration`: 10/10 integration tests (31 total including subtests) passed against `MongoMemoryReplSet`.
   - `npm run build`: client Vite production build succeeded (`0` errors).
   - Remaining limitation: remote MongoDB Atlas database could not be reached from this environment because the current IP is not whitelisted on Atlas; live test data cleanup must be run by the user via Settings (`Clear test data`) or `node server/scripts/clearTestData.js --confirm`.
+
+## D007 - Adhoc Vehicle Fitness Permit Field, Permit Alert Projection Fix, and Expiry-Day/Overdue Emails
+
+- ID/date: D007 - 5 December 2026.
+- Status: accepted (user answered quiz and confirmed acceptance on 5 December 2026).
+- Problem:
+  1. Adhoc vehicle add/edit modal in `Masters.jsx` filtered fields to only `vehicleNumber`, `vehicleType`, `insuranceValid`/`insuranceExpiry`, and `pucValid`/`pucExpiry`, hiding `fitnessValid` and `fitnessExpiry` even though the backend model and validator already supported them.
+  2. `getExpiryAlerts()` in `server/services/expiryReminderService.js` projected only `insuranceValid`, `insuranceExpiry`, `pucValid`, and `pucExpiry` from MongoDB, silently dropping `fitnessValid`, `fitnessExpiry`, `advertisingValid`, and `advertisingExpiry` before passing vehicles to `expiryAlerts()`. As a result, neither dashboard alerts nor reminder emails fired for fitness or advertising permits.
+  3. UI copy in `ExpiryAlerts.jsx` and `ReminderSettings.jsx` mentioned only Insurance & PUC.
+  4. Email reminders previously stopped on expiry day (`daysRemaining === 0`) and did not send while overdue (`daysRemaining < 0`); user requested expiry-day and overdue alerts to also send via email once configured.
+- Decision and reasons:
+  1. Added `fitnessValid` and `fitnessExpiry` to the non-branded (adhoc) vehicle field whitelist in `client/src/pages/Masters.jsx` (reusing existing `masterConfig.js` fields and `validators/index.js` validation; no schema or dependency changes).
+  2. Expanded the Mongoose `.select(...)` in `getExpiryAlerts()` in `server/services/expiryReminderService.js` to include `fitnessValid`, `fitnessExpiry`, `advertisingValid`, and `advertisingExpiry` so both `GET /api/reminders/alerts` and `runExpiryReminders()` evaluate all four document types.
+  3. Updated `emailDue` in `shared/vehicleExpiry.js` to `days <= 7` (days 7..1 before expiry, expiry day `0`, and overdue `< 0`) and updated email subject/body formatting in `expiryReminderService.js` for `expires today` and `expired N day(s) ago`.
+  4. Updated headings/copy in `ExpiryAlerts.jsx`, `ReminderSettings.jsx`, and `docs/expiry-reminders.md`.
+- Alternatives and tradeoffs:
+  - Removing `.select(...)` entirely in `getExpiryAlerts()` would fetch unnecessary fields; keeping an explicit projection preserves minimal payloads while requiring field additions if new document types are added later.
+  - Continuing daily overdue emails until renewed/unchecked/archived ensures missed renewals are not silent, at the tradeoff of sending one email per overdue document per recipient per day until updated (quota still governed by the Resend plan).
+  - Kept `advertisingValid`/`advertisingExpiry` restricted to branded vehicles in the UI (per user request, only fitness permit was added to adhoc vehicles).
+- Affected files:
+  - `client/src/pages/Masters.jsx`
+  - `client/src/features/ExpiryAlerts.jsx`
+  - `client/src/features/ReminderSettings.jsx`
+  - `shared/vehicleExpiry.js`
+  - `server/services/expiryReminderService.js`
+  - `server/tests/expiryReminders.test.js`
+  - `server/tests/api.integration.js`
+  - `docs/expiry-reminders.md`, `flow.md`, `decision.md`
+- Verification:
+  - `npm test`: 86/86 unit tests passed.
+  - `npm run test:integration`: 10/10 integration test blocks (31/31 subtests) passed against `MongoMemoryReplSet`.
+  - `npm run build`: client Vite production build succeeded (`0` errors).
+- Quiz questions:
+  - Q1 (unchecked fitness permit clears date and sends no alert): answered correctly ("No").
+  - Q2 (expiry-day and overdue alerts): user requested expiry-day and overdue alerts to also send daily emails when configured, and confirmed the tradeoff of one daily overdue email per document/recipient until renewed, unchecked, or archived ("yes that is okay").

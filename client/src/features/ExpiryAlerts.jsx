@@ -7,7 +7,7 @@ export default function ExpiryAlerts() {
   return (
     <section className="card">
       <div className="page-head">
-        <h2>Insurance & PUC alerts</h2>
+        <h2>Insurance, PUC &amp; permit alerts</h2>
         <button className="quiet" onClick={records.reload}>
           Refresh
         </button>
@@ -34,7 +34,8 @@ export default function ExpiryAlerts() {
           </div>
         ) : (
           <p>
-            No insurance or PUC documents expire within the next seven days.
+            No insurance, PUC or permit documents expire within the next seven
+            days.
           </p>
         )}
       </State>

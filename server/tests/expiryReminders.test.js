@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { expiryAlerts, indiaDay } from "../../shared/vehicleExpiry.js";
 import { reminderSettingsSchema } from "../services/expiryReminderService.js";
-test("expiry window uses India dates and sends only days seven through one", () => {
+test("expiry window uses India dates and flags emails from seven days before expiry through overdue", () => {
   const now = new Date("2026-10-12T20:00:00Z");
   assert.equal(indiaDay(now), "2026-10-13");
   const vehicle = {
@@ -15,8 +15,8 @@ test("expiry window uses India dates and sends only days seven through one", () 
     ["2026-10-21", 8, false],
     ["2026-10-20", 7, true],
     ["2026-10-14", 1, true],
-    ["2026-10-13", 0, false],
-    ["2026-10-12", -1, false],
+    ["2026-10-13", 0, true],
+    ["2026-10-12", -1, true],
   ]) {
     const alerts = expiryAlerts([{ ...vehicle, insuranceExpiry: expiry }], now);
     assert.equal(alerts.length, days > 7 ? 0 : 1);

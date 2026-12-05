@@ -873,10 +873,15 @@ test("security boundaries, one-time password recovery and session revocation",as
  });
 
 test("expiry emails are daily, concurrency safe, retry failures and stop after renewal",async()=>{
- const {ReminderSettings,ReminderDelivery}=await import("../models/index.js"),{runExpiryReminders}=await import("../services/expiryReminderService.js");
+ const {ReminderSettings,ReminderDelivery}=await import("../models/index.js"),{runExpiryReminders,getExpiryAlerts}=await import("../services/expiryReminderService.js");
  const vehicle=await Vehicle.create({vehicleNumber:"MH01EXPQA",vehicleType:"8 FT",insuranceValid:true,insuranceExpiry:"2026-10-20"});
  const previousKey=process.env.RESEND_API_KEY,previousFrom=process.env.REMINDER_EMAIL_FROM;
  try{
+  const permitRes=await post("/masters/vehicles",{vehicleNumber:"MH01FITQA",vehicleType:"17 FT",branded:false,pucValid:true,pucExpiry:"2026-10-18",fitnessValid:true,fitnessExpiry:"2026-10-19",advertisingValid:true,advertisingExpiry:"2026-10-17"});
+  assert.equal(permitRes.status,201,JSON.stringify(permitRes.body));
+  const permitAlerts=(await getExpiryAlerts(new Date("2026-10-13T06:00:00Z"))).filter(a=>a.vehicleId===permitRes.body.data._id);
+  assert.deepEqual(permitAlerts.map(a=>a.kind),["advertising","puc","fitness"]);
+  await Vehicle.deleteOne({_id:permitRes.body.data._id});
   assert.equal((await request(app).get("/api/reminders/alerts").set("Authorization","Bearer "+driver)).status,403);
   assert.equal((await request(app).get("/api/reminders/settings").set("Authorization","Bearer "+manager)).status,403);
   delete process.env.RESEND_API_KEY;delete process.env.REMINDER_EMAIL_FROM;
@@ -891,9 +896,10 @@ test("expiry emails are daily, concurrency safe, retry failures and stop after r
   const failed=await runExpiryReminders({now,send:async()=>{throw new Error("sensitive-provider-error");},configured:true});assert.equal(failed.failed,1);const retryEarly=await runExpiryReminders({now,send,configured:true});assert.equal(retryEarly.sent,0);
   const retry=await runExpiryReminders({now:new Date(+now+31*60000),send,configured:true});assert.equal(retry.sent,1);assert.ok(!(await ReminderDelivery.find({vehicleId:vehicle._id}).lean()).some(d=>JSON.stringify(d).includes("sensitive-provider-error")));
   await Vehicle.updateOne({_id:vehicle._id},{$set:{insuranceExpiry:"2027-10-19"}});assert.equal((await runExpiryReminders({now,send,configured:true})).sent,0);
-  await Vehicle.updateOne({_id:vehicle._id},{$set:{insuranceExpiry:"2026-10-13"}});assert.equal((await runExpiryReminders({now,send,configured:true})).sent,0);
+  await Vehicle.updateOne({_id:vehicle._id},{$set:{insuranceExpiry:"2026-10-13"}});assert.equal((await runExpiryReminders({now,send,configured:true})).sent,1);assert.equal(sent.at(-1).subject,"MH01EXPQA: Insurance expires today");
+  await Vehicle.updateOne({_id:vehicle._id},{$set:{insuranceExpiry:"2026-10-12"}});assert.equal((await runExpiryReminders({now,send,configured:true})).sent,1);assert.equal(sent.at(-1).subject,"MH01EXPQA: Insurance expired 1 day ago");
   await ReminderSettings.updateOne({_id:"expiry"},{$set:{enabled:false}});assert.equal((await runExpiryReminders({now,send,configured:true})).reason,"disabled");
- }finally{await Vehicle.deleteOne({_id:vehicle._id});await ReminderDelivery.deleteMany({vehicleId:vehicle._id});await ReminderSettings.deleteOne({_id:"expiry"});if(previousKey===undefined)delete process.env.RESEND_API_KEY;else process.env.RESEND_API_KEY=previousKey;if(previousFrom===undefined)delete process.env.REMINDER_EMAIL_FROM;else process.env.REMINDER_EMAIL_FROM=previousFrom;}
+ }finally{await Vehicle.deleteMany({$or:[{_id:vehicle._id},{vehicleNumber:"MH01FITQA"}]});await ReminderDelivery.deleteMany({vehicleId:vehicle._id});await ReminderSettings.deleteOne({_id:"expiry"});if(previousKey===undefined)delete process.env.RESEND_API_KEY;else process.env.RESEND_API_KEY=previousKey;if(previousFrom===undefined)delete process.env.REMINDER_EMAIL_FROM;else process.env.REMINDER_EMAIL_FROM=previousFrom;}
 });
 
 test("maintenance, roster, undo/restore, auto due date, manual invoice, and branded without vehicle shift", async () => {

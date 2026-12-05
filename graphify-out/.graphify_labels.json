@@ -1,0 +1,20 @@
+{
+  "0": "React UI Components & HTTP Client",
+  "1": "Adhoc Trip Tables & Sheet Summaries",
+  "2": "Server Config & Test Harness",
+  "3": "Document & PDF Generators",
+  "5": "External Dependencies & Database Harness",
+  "7": "Excel Trip Import & Column Mapping",
+  "9": "Branded Fleet Import & Time Normalization",
+  "12": "Client Dependencies & React Core",
+  "14": "Root Scripts & Development Tooling",
+  "15": "Render Deployment & Cloud Config",
+  "18": "Collaboration & Agent Guidelines",
+  "19": "Governance & Review Log (D001-D002)",
+  "20": "User Guide Decisions (D004-D005)",
+  "21": "GST Invoice Billing Engine Spec",
+  "22": "Master Data Architecture",
+  "24": "Bulk Trips Planning Spec",
+  "25": "Site Billing Rules Spec",
+  "26": "Comprehensive User Manual"
+}

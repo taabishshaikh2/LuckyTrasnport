@@ -4,3 +4,9 @@ node_modules/
 !.env.example
 dist/
 coverage/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/.graphify_build_state.json
+graphify-out/.graphify_labels.pending.json
+graphify-out/cache/
+graphify-out/20*/

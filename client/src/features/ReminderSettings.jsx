@@ -38,11 +38,12 @@ export default function ReminderSettings() {
   }
   return (
     <section className="card">
-      <h2>Insurance & PUC email reminders</h2>
+      <h2>Insurance, PUC &amp; permit email reminders</h2>
       <p>
-        One email per document per day during the seven days before expiry.
-        Updating the expiry date stops reminders for the old date. Dashboard
-        alerts remain available when email is disabled.
+        One email per document per day starting seven days before expiry,
+        including expiry day and overdue documents until renewed. Updating the
+        expiry date stops reminders for the old date. Dashboard alerts remain
+        available when email is disabled.
       </p>
       <State {...records}>
         {records.data && (

@@ -561,7 +561,7 @@ export default function Masters({ entity, user, vehicleKind }) {
 
             <div className="form-grid">
 
-              {cfg.fields.filter(f=>!(f.name==="site" && ["fleetRates","fleetManagers","fuelCharges","vehicleExpenses","airportExpenses"].includes(entity))).filter(f=>entity!=="vehicles" || (edit?.branded ? f.name!=="branded" : ["vehicleNumber","vehicleType","insuranceValid","insuranceExpiry","pucValid","pucExpiry"].includes(f.name))).filter(f=>entity!=="vehicles" || ((f.name!=="insuranceExpiry" || edit.insuranceValid)&&(f.name!=="pucExpiry" || edit.pucValid)&&(f.name!=="fitnessExpiry" || edit.fitnessValid)&&(f.name!=="advertisingExpiry" || edit.advertisingValid))).map((f) => (
+              {cfg.fields.filter(f=>!(f.name==="site" && ["fleetRates","fleetManagers","fuelCharges","vehicleExpenses","airportExpenses"].includes(entity))).filter(f=>entity!=="vehicles" || (edit?.branded ? f.name!=="branded" : ["vehicleNumber","vehicleType","insuranceValid","insuranceExpiry","pucValid","pucExpiry","fitnessValid","fitnessExpiry"].includes(f.name))).filter(f=>entity!=="vehicles" || ((f.name!=="insuranceExpiry" || edit.insuranceValid)&&(f.name!=="pucExpiry" || edit.pucValid)&&(f.name!=="fitnessExpiry" || edit.fitnessValid)&&(f.name!=="advertisingExpiry" || edit.advertisingValid))).map((f) => (
 
                 <Field
 

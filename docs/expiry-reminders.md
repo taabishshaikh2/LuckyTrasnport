@@ -1,7 +1,7 @@
 # Vehicle insurance and PUC reminders
 
 ## Behaviour
-Dashboard shows documents expiring in 7 days or less, including expiry-day and overdue alerts. Email is sent once per vehicle/document/recipient per India calendar day, on days 7 through 1 before expiry. No email is sent on or after expiry. Renewing a document to a date outside the window removes its alert and stops old-date reminders. Unchecking a document or archiving the vehicle also stops its reminders. Existing trips and invoices are unaffected.
+Dashboard shows documents expiring in 7 days or less, including expiry-day and overdue alerts. Email is sent once per vehicle/document/recipient per India calendar day, starting 7 days before expiry and continuing on expiry day and while overdue until renewed. Renewing a document to a date outside the window removes its alert and stops old-date reminders. Unchecking a document or archiving the vehicle also stops its reminders. Existing trips and invoices are unaffected.
 
 ## Email setup
 1. Create a Resend account and verify a sender domain you own.

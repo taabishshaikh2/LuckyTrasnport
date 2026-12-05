@@ -33,7 +33,7 @@ export async function getExpiryAlerts(now = new Date()) {
   return expiryAlerts(
     await Vehicle.find({ archived: false })
       .select(
-        "vehicleNumber insuranceValid insuranceExpiry pucValid pucExpiry archived",
+        "vehicleNumber insuranceValid insuranceExpiry pucValid pucExpiry fitnessValid fitnessExpiry advertisingValid advertisingExpiry archived",
       )
       .lean(),
     now,
@@ -155,11 +155,17 @@ export async function runExpiryReminders({
           result.skipped++;
           continue;
         }
+        const statusText =
+          alert.daysRemaining < 0
+            ? `expired ${Math.abs(alert.daysRemaining)} day${Math.abs(alert.daysRemaining) === 1 ? "" : "s"} ago`
+            : alert.daysRemaining === 0
+              ? "expires today"
+              : `expires in ${alert.daysRemaining} day${alert.daysRemaining === 1 ? "" : "s"}`;
         const providerId = await send({
           to: recipient,
           key,
-          subject: `${alert.vehicleNumber}: ${alert.label} expires in ${alert.daysRemaining} day${alert.daysRemaining === 1 ? "" : "s"}`,
-          text: `Vehicle: ${alert.vehicleNumber}\nDocument: ${alert.label}\nExpiry date: ${alert.expiryDate}\nDays remaining: ${alert.daysRemaining}\n\nPlease renew and update the expiry date in Lucky Transport. Updating it stops reminders for the old date.`,
+          subject: `${alert.vehicleNumber}: ${alert.label} ${statusText}`,
+          text: `Vehicle: ${alert.vehicleNumber}\nDocument: ${alert.label}\nExpiry date: ${alert.expiryDate}\nStatus: ${statusText[0].toUpperCase() + statusText.slice(1)}\n\nPlease renew and update the expiry date in Lucky Transport. Updating it stops reminders for the old date.`,
         });
         await ReminderDelivery.updateOne(
           { _id: key },
